@@ -84,4 +84,4 @@ curl -X POST "https://nakordoni.eu/api/v3/data/pet-recognition" \
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#pet-recognition
-*Auto-generated 2026-11-03 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
