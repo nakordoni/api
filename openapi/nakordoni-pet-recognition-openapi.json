@@ -1,0 +1,496 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Pet Recognition API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/pet-recognition"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "pet-recognition",
+            "description": "Pet Recognition API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/pet-recognition"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/pet-recognition": {
+            "post": {
+                "tags": [
+                    "pet-recognition"
+                ],
+                "summary": "Pet Recognition API",
+                "description": "Find out if a photo shows a dog, and which breed. POST one image (JPEG, PNG, WebP, BMP or TIFF, max 8 MB, at least 200 pixels on the shorter side) as a JSON body with image_url or image_base64, as a multipart/form-data upload in the field \"image\", or as the raw bytes with an image/* Content-Type. A dog detector checks the photo first: no dog means 404 no_dog_detected. Then two breed models give up to 3 breeds from a list of 60 common breeds, with scores. Dogs only: cats and other animals are not recognised. The API recognises the breed, not the individual animal. Typical uses: pet apps, smart pet doors, and Home Assistant or other home-automation platforms. The result is a classification with a score, not a guarantee: your system sets the threshold and decides what to do. Images are processed in memory and never stored.\n\nExample: `/api/v2/data/pet-recognition`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/pet-recognition",
+                "operationId": "petRecognitionV2",
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "success": {
+                                                            "description": "true when a dog was found; data.message says the result in words."
+                                                        },
+                                                        "processing_time": {
+                                                            "description": "Time spent on the request in milliseconds (download, dog detection and breed recognition)."
+                                                        },
+                                                        "species": {
+                                                            "description": "Always \"dog\" (the only species we recognise)."
+                                                        },
+                                                        "dog_score": {
+                                                            "description": "Confidence 0-1 of the dog detector."
+                                                        },
+                                                        "breed": {
+                                                            "description": "{id, name, score}: the breed, set only when both breed models agree on it; null when they do not agree. Use data.breeds then."
+                                                        },
+                                                        "breeds": {
+                                                            "type": "array",
+                                                            "description": "Up to 3 breeds {id, name, score}, most likely first. id is a stable slug (for example labrador). score is the main model score 0-1; it is relative, often low (0.05-0.2) even for a correct breed, so compare breeds by order, not by a fixed score. Empty when the dog matches none of the 60 breeds."
+                                                        },
+                                                        "models_agree": {
+                                                            "description": "true when both breed models chose the same first breed (then data.breed is set)."
+                                                        }
+                                                    }
+                                                },
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "description": "400: image_required, bad_json, bad_base64, one_image_only, bad_image_url, image_url_not_allowed, image_url_fetch_failed, image_url_timeout, invalid_image, image_too_small, unsupported_image_type, unsupported_content_type, upload_failed. 404: no_dog_detected. 413: payload_too_large. 500: engine_error. 503: engine_unavailable or engine_busy, with a Retry-After header and error.retry_after (seconds); when the engine is already paused before your call starts, the 503 engine_unavailable is not counted against your quota."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "image_url": {
+                                        "description": "(JSON body) Public http(s) URL of the image. Max 8 MB, max 3 redirects, 10 s download limit."
+                                    },
+                                    "image_base64": {
+                                        "description": "(JSON body) The image as base64 (a data:image/...;base64, prefix is allowed). Send image_url or image_base64, not both."
+                                    }
+                                }
+                            },
+                            "example": {
+                                "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/YellowLabradorLooking_new.jpg"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v3/data/pet-recognition": {
+            "get": {
+                "tags": [
+                    "pet-recognition"
+                ],
+                "summary": "Pet Recognition API",
+                "description": "Find out if a photo shows a dog or a cat, and which breed. POST one image (JPEG, PNG, WebP, BMP or TIFF, max 8 MB, at least 200 pixels on the shorter side) as a JSON body with image_url or image_base64, as a multipart upload in the field \"image\", or as the raw image bytes. A detector finds every dog and cat in the photo. For a dog, two breed models give up to 3 breeds from a list of 60 common breeds, with scores. For a cat, one breed model gives 3 breeds from a list of 12 pedigree breeds, with scores; mixed-breed cats usually return breed null. The result is a classification with a score, not a guarantee. Images are processed in memory and never stored. Cat breed model trained on the Oxford-IIIT Pet Dataset, Parkhi et al., CC BY-SA 4.0.\n\nExample: `/api/v3/data/pet-recognition`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/pet-recognition",
+                "operationId": "petRecognitionV3",
+                "parameters": [
+                    {
+                        "name": "image_url",
+                        "in": "query",
+                        "required": false,
+                        "description": "(JSON body) Public http(s) URL of the image. Max 8 MB, max 3 redirects, 10 s download limit.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "image_base64",
+                        "in": "query",
+                        "required": false,
+                        "description": "(JSON body) The image as base64 (a data:image/...;base64, prefix is allowed). Send image_url or image_base64, not both.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "success": {
+                                                            "description": "true when the image was analysed, also when no animal was found. data.message says the result in words."
+                                                        },
+                                                        "processing_time": {
+                                                            "description": "Time spent on the request in milliseconds."
+                                                        },
+                                                        "species": {
+                                                            "description": "dog, cat or none: the species with the highest detector score."
+                                                        },
+                                                        "species_score": {
+                                                            "description": "Detector confidence 0-1 for data.species; 0 when species is none."
+                                                        },
+                                                        "animals": {
+                                                            "type": "array",
+                                                            "description": "Every dog and cat found, as {species, score}, highest score first. Empty when species is none."
+                                                        },
+                                                        "breed": {
+                                                            "description": "{id, name, score} or null. Dog: set when both breed models agree; otherwise null. Cat: the first breed when its score is 0.5 or more; otherwise null with data.breed_unknown_reason \"not_confident\". Always null for none."
+                                                        },
+                                                        "breed_unknown_reason": {
+                                                            "description": "Cats only, present only when data.breed is null: \"not_confident\" means no cat breed reached a score of 0.5. Mixed-breed cats usually give this. Use data.breeds then."
+                                                        },
+                                                        "breeds": {
+                                                            "type": "array",
+                                                            "description": "Up to 3 breeds {id, name, score}, most likely first. Dog: from 60 breeds; the score is relative and often low (0.05-0.2) even for a correct breed, so compare breeds by order; empty when the dog matches none of the 60 breeds. Cat: always 3 breeds from 12 pedigree breeds: abyssinian, bengal, birman, bombay, british-shorthair, egyptian-mau, maine-coon, persian, ragdoll, russian-blue, siamese, sphynx. Empty for none."
+                                                        },
+                                                        "models_agree": {
+                                                            "description": "Dogs: true when both breed models chose the same first breed (then data.breed is set). Always false for a cat (one breed model) or none."
+                                                        }
+                                                    }
+                                                },
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "description": "400: image_required, bad_json, bad_base64, one_image_only, bad_image_url, image_url_not_allowed, image_url_fetch_failed, image_url_timeout, invalid_image, image_too_small, unsupported_image_type, unsupported_content_type, upload_failed. 413: payload_too_large. 500: engine_error. 503: engine_unavailable or engine_busy, with a Retry-After header and error.retry_after (seconds); when the engine is already paused before your call starts, the 503 engine_unavailable is not counted against your quota. In v3, a photo with no dog and no cat is not an error (species none)."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
