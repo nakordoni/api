@@ -1,0 +1,392 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Checkpoints Directory API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/checkpoints"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "checkpoints",
+            "description": "Checkpoints Directory API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/checkpoints"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v1/data/checkpoints": {
+            "get": {
+                "tags": [
+                    "checkpoints"
+                ],
+                "summary": "Checkpoints Directory API",
+                "description": "Directory of all monitored border checkpoints: IDs, names, countries, coordinates and status. Use it to discover ppid values for the other APIs. Each row carries has_day_stats — false means the Best Time to Cross API has no matrix for that checkpoint and would answer 404, so skip it instead of polling. Three more flags say what is available RIGHT NOW: has_live_data (is there a live queue value at all), last_observation (how old it is) and data_quality (high = counted at the crossing, low = a modelled estimate) — so you can tell an observed queue from an estimate, and a live one from one that stopped moving, before you poll.\n\nExample: `/api/v1/data/checkpoints`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/checkpoints",
+                "operationId": "checkpointsV1",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": false,
+                        "description": "Filter by country: either the ISO alpha-2 code (TR, GR, PL …) or the numeric checkpoint country code (1=UA, 2=PL, 3=SK, 4=HU, 5=RO, 6=MD, 7=BY, 8=LT, 9=LV, 14=TR, 19=GR, …). An unknown value answers 400 invalid_country listing every accepted value — it no longer returns an empty list.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language for checkpoint names (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "checkpoints": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "ppid": {
+                                                                        "description": "Checkpoint ID — the value every other product's ppid parameter takes."
+                                                                    },
+                                                                    "name": {
+                                                                        "description": "Checkpoint name in the requested language."
+                                                                    },
+                                                                    "origin": {
+                                                                        "description": "Numeric country code of the side the crossing is operated from."
+                                                                    },
+                                                                    "destination": {
+                                                                        "description": "Numeric country code of the country across the border."
+                                                                    },
+                                                                    "crossing_type": {
+                                                                        "description": "Vehicle type this row is monitored for: 4=car, 5=taxfree car, 6=bus, 7=pedestrian, 8=truck (Freight Transport), 9=truck up to 7.5 t."
+                                                                    },
+                                                                    "timezone": {
+                                                                        "description": "IANA timezone of the crossing — every timestamp for it is in this zone."
+                                                                    },
+                                                                    "status": {
+                                                                        "description": "1=open, 3=closed, 0=inactive."
+                                                                    },
+                                                                    "redirect_to": {
+                                                                        "description": "Present only on a checkpoint that was RETIRED as a duplicate of another one at the same physical crossing: the ppid that superseded it. Such a row always carries status 0 — point your integration at the id named here. The retired id still answers the other products for now, but it is not the canonical one and is not guaranteed to keep updating."
+                                                                    },
+                                                                    "has_day_stats": {
+                                                                        "description": "false means the Best Time to Cross product has no matrix for this checkpoint and would answer 404 — skip it rather than poll it."
+                                                                    },
+                                                                    "has_live_data": {
+                                                                        "description": "Whether a live queue value currently exists for this checkpoint, i.e. whether the queue and border products will return a number for it rather than nothing. It says nothing about how recent that number is — read last_observation for that. About 65 of the monitored checkpoints have no live source at all. Absent from every row if the live-value store could not be read at all, so treat \"key missing\" as unknown, not as false."
+                                                                    },
+                                                                    "last_observation": {
+                                                                        "description": "ISO 8601 timestamp of the live value behind has_live_data, or null when there is none. Some checkpoints keep answering with a value that stopped moving long ago — a few of them years ago — so check this age before presenting the queue as current."
+                                                                    },
+                                                                    "data_quality": {
+                                                                        "description": "How the current live value was arrived at: high = counted from a real observation source at the crossing, low = a modelled estimate where no counting source exists. Same vocabulary as the Best Time to Cross and live queue products. Present only when has_live_data is true; omitted otherwise. Both are real answers — low is not an error — but a low value is an estimate and should be labelled as one if you show it to drivers."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "count": {
+                                                            "description": "Number of checkpoints returned."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
