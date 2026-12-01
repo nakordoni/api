@@ -1,13 +1,13 @@
 # Nakordoni + Telegram
 
-Truck bans, holiday bans and summer bans as ready posts in your Telegram channel. Connect your own bot from @BotFather, add it as an admin and choose countries, language and time. No API key, no code.
+Truck bans, holiday bans and summer bans as ready posts in your Telegram channel. Add our bot as an admin and choose countries, language and time. No API key, no code.
 
 Free plan: 1 channel, 3 posts per day, attribution required (you choose the style). Paid plans: more channels and posts, and attribution can be switched off.
 
 ## Which bot posts
 
 - Your own bot (available now): create a bot in @BotFather, paste its Bot Token in the dashboard, add the bot to your channel as an admin with only the «Post messages» right. Posts appear under your bot name. https://nakordoni.eu/en/developers/dashboard#tg-bot-token
-- Shared Nakordoni bot: coming soon. Until then, connect your own bot.
+- Shared Nakordoni bot: add our bot to your channel, no token needed.
 
 ## Ready templates
 
@@ -51,9 +51,9 @@ Picture posts made by our Media Generator, with a short caption. Same image size
 
 1. **Account** — Sign up or log in to connect a channel. A free developer account is enough. https://nakordoni.eu/en/developers/signup?next=integrations-telegram
 
-2. **Connect app** — Posts come from your own bot. Create it in @BotFather and paste the token.
+2. **Connect app** — The quickest way: add our bot to your channel. Posts come from your own bot. Create it in @BotFather and paste the token.
 
-3. **Channel** — Telegram opens your bot. Press Start, then «Add to my channel», select your channel and give the bot only the «Post messages» right.
+3. **Channel** — Telegram opens our bot. Press Start, then «Add to my channel», select your channel and give the bot only the «Post messages» right.
 
 4. **Set up** — In the bot, choose countries, topics, language, time and attribution style (/settings).
 
