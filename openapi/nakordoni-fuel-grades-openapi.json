@@ -1,0 +1,377 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Fuel Grade Names API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/fuel-grades"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "fuel-grades",
+            "description": "Fuel Grade Names API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/fuel-grades"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/fuel-grades": {
+            "get": {
+                "tags": [
+                    "fuel-grades"
+                ],
+                "summary": "Fuel Grade Names API",
+                "description": "The naming table behind every fuel product: our canonical grade vocabulary of 17 grades (diesel, premdiesel, truckdiesel, hvo, petrol92, e5, e10, petrol95_premium, superplus, super100, e85, lpg, cng, biocng, lng, biolng, adblue; prices are per litre, per kg for cng, biocng, lng and biolng) and what each grade is called at a pump in 41 European countries — ON and Olej napędowy in Poland, Nafta in Czechia, Gázolaj in Hungary, Motorină in Romania and Moldova, ДП in Ukraine, Motorin in Turkey, Gasóleo in Portugal and Spain. Every name listed here is accepted by the fuel_type parameter of the fuel, fuel-local, fuel-stations, fuel-cheapest and fuel-cities products, so you can pass a driver's own wording straight through. Resolution is country-first because the same word is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one — send `country` together with a local name. This is a NAMING table and is deliberately wider than our price coverage: it answers what a grade is called in a country whether or not we quote a price there (we hold no station prices for TR or MD at all), and `station_level` on each grade says only which grades station feeds report anywhere. Pass `fuel_type` to probe one name and get back the canonical grade it resolves to, or null when we cannot place it — we never guess a default grade. Each grade also carries priced_countries and priced_station_counts, measured from the live station index rather than written down, so you can tell a name we ACCEPT in a country (the `countries` table) from a grade we actually QUOTE there; with ?country= each grade additionally carries priced_here, and 0 is a real answer meaning the pump word exists locally but no feed prices it.\n\nExample: `/api/v2/data/fuel-grades?country=PL&fuel_type=ON`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/fuel-grades",
+                "operationId": "fuelGradesV2",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": false,
+                        "description": "Optional ISO-2 filter — return just that country's local names instead of all 41 (PL, DE, UA, TR, MD, …). 404 when the country is not in the table.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fuel_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Optional probe: resolve one name in the context of `country` and report the canonical grade under `resolved` (e.g. country=PL&fuel_type=ON → diesel; country=DK&fuel_type=95 → e10; country=PL&fuel_type=95 → e5). null means we could not place it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "grades": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "description": "Canonical grade code — the value fuel_type takes in every fuel product."
+                                                                    },
+                                                                    "label": {
+                                                                        "description": "Plain-English description of the grade."
+                                                                    },
+                                                                    "family": {
+                                                                        "description": "diesel | petrol | gas | other."
+                                                                    },
+                                                                    "station_level": {
+                                                                        "description": "true when station feeds report this grade anywhere; false means it only ever appears in national averages."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "countries": {
+                                                            "description": "Keyed by ISO-2 country, then by grade code, valued with that country's names for it. The first name in each list is the one to show a driver."
+                                                        },
+                                                        "count": {
+                                                            "description": "How many countries the answer covers (41 unfiltered, 1 with ?country=)."
+                                                        },
+                                                        "resolved": {
+                                                            "description": "Only with ?fuel_type=: requested, country, grade (null when we cannot place the name), label and local_name."
+                                                        },
+                                                        "note": {
+                                                            "description": "How resolution works, in one paragraph — safe to show to your users."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
