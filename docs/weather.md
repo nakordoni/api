@@ -12,7 +12,7 @@ The road-hazard condition at a border checkpoint on a single 0..5 scale: 0 clear
 | Name | Description |
 |------|-------------|
 | `ppid` | Checkpoint ID, e.g. id_13 (see /api/v1/data/checkpoints) |
-| `lang` | Language for condition and severity names (any of the 25 site languages; default en) |
+| `lang` | Language for condition and severity names (any of the 25 site languages plus hr, nl, pt; default en) |
 | `sources` | all (default) \| community — only what drivers reported \| model — only our weather-model classification |
 | `max_age_minutes` | How far back a marker may be and still count (default 180, min 15, max 1440). Markers are written roughly hourly per checkpoint; driver reports arrive irregularly |
 
@@ -57,4 +57,4 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#weather
-*Auto-generated 2026-10-28 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
