@@ -18,7 +18,7 @@ Which side of a coach gets the sun or the shade on a trip, and which seats are b
 | `from` | Free form: start point lat,lon (with to). |
 | `to` | Free form: end point lat,lon (with from). |
 | `depart` | Free form: departure YYYY-MM-DDTHH:MM, local time of the start point. |
-| `lang` | Language of the place names and texts, 25 languages (en, uk, pl, de, …). Default en. |
+| `lang` | Language of the place names and texts, 25 site languages (en, uk, pl, de, …) plus hr, nl, pt. Default en. |
 | `bus_model` | Bus model id from bus-sun-catalog (default standard_coach). Any field below overrides the model. |
 | `rows` | Seat rows, 8-20. |
 | `layout` | Seat layout: 2+2, 2+1 or 1+2 (left+right of the aisle). |
@@ -80,4 +80,4 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#bus-sun-side
-*Auto-generated 2026-10-28 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
