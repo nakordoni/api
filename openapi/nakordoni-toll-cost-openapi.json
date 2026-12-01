@@ -1,0 +1,421 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Truck Toll Cost API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/toll-cost"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "toll-cost",
+            "description": "Truck Toll Cost API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/toll-cost"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/toll-cost": {
+            "post": {
+                "tags": [
+                    "toll-cost"
+                ],
+                "summary": "Truck Toll Cost API",
+                "description": "Truck toll cost for a route across Europe. Send the route line as coordinates (for example the geometry from truck-route or from your own router), or just waypoints and we route them with our truck routing. Set the vehicle (axles, gross weight, Euro emission class, CO2 emission class) and get the total in EUR or your currency, a per-country breakdown (tolled km, effective EUR per km, cost, the vehicle class priced, whether a class fallback was used, date of the tariff), motorway concession sections, tunnels and bridges with their own truck tolls (for example Calafat-Vidin) as separate items, and the tolled km in total. Per-km HGV tolls and HGV vignettes (DE, AT, PL, CZ, SK, HU, BG, RO, CH, BE, NL, DK, SE, SI and more) are priced from official tariff tables. Euro and CO2 class specific rates are used where an official tariff for that class is on file; otherwise the default class rate is used and class_fallback is true. In France and Spain, a motorway stretch between two toll stations on the route is priced from the entry/exit tariff of the motorway operator for the vehicle class (France: class 3 for 2 axles, class 4 for 3 or more axles; Spain: Pesados 1 for 2 or 3 axles, Pesados 2 for 4 or more axles) and shown as a motorway_section item; the other tolled km of the country use the per-km average. The French, Italian and Spanish tariffs do not depend on the Euro or CO2 class, so class_fallback is false there. Estimates are net of VAT. Cars: send vehicle.class car to price toll plazas on the route plus the cheapest vignette of each vignette country.\n\nExample: `/api/v2/data/toll-cost`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/toll-cost",
+                "operationId": "tollCostV2",
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_eur": {
+                                                            "description": "Total toll cost in EUR (net of VAT): per-country tolls plus every priced item."
+                                                        },
+                                                        "total": {
+                                                            "description": "The total in currency (fx_eur_to_currency is the rate used; null for EUR)."
+                                                        },
+                                                        "complete": {
+                                                            "description": "false when a country or item on the line could not be priced (named in not_priced / items with cost_eur null) — then the total is a lower bound."
+                                                        },
+                                                        "toll_km": {
+                                                            "description": "Tolled kilometres in total (countries plus concession sections)."
+                                                        },
+                                                        "distance_km": {
+                                                            "description": "Length of the priced line."
+                                                        },
+                                                        "by_country": {
+                                                            "type": "array",
+                                                            "description": "cc, toll_km, scheme (per_km | toll_road | vignette | not_tolled), rate_eur_km (effective EUR per tolled km; null for vignettes), cost_eur, vehicle_class (tariff class priced), class_fallback (true = no tariff for the asked Euro / CO2 class, the default class rate was used), source_date (date the tariff is valid from), period (vignettes), class_note (for example: tariff not class-dependent). A country on the line with no tolled road gets cost_eur 0 and scheme not_tolled."
+                                                        },
+                                                        "items": {
+                                                            "type": "array",
+                                                            "description": "Separately charged parts: type (concession | motorway_section | bridge | tunnel), name, cc, cost_eur, basis; concessions and motorway sections add toll_km (a motorway section is not counted again in its country row), crossings add lat / lon. motorway_section name = operator or road and the entry and exit stations. A cost_eur of 0 means no separate toll (included in the national charge)."
+                                                        },
+                                                        "not_priced": {
+                                                            "type": "array",
+                                                            "description": "Countries with tolled kilometres but no truck rate on file yet."
+                                                        },
+                                                        "class_fallback": {
+                                                            "description": "true when any country used a fallback class."
+                                                        },
+                                                        "vehicle": {
+                                                            "description": "The vehicle priced (defaults filled in): axles, gross_weight_t, euro, co2_class; for cars only class: car."
+                                                        },
+                                                        "by_country[] (car)": {
+                                                            "description": "For class car: cc, scheme (gate | vignette | gate+vignette), cost_eur, gates_eur, vignette_eur, vignette_name. Charged toll plazas are items of type gate (name, cc, lat, lon, cost_eur). toll_km is null."
+                                                        },
+                                                        "date": {
+                                                            "description": "Tariff date used. input is coordinates or waypoints."
+                                                        },
+                                                        "disclaimers": {
+                                                            "type": "array",
+                                                            "description": "What the estimate covers and what it does not."
+                                                        }
+                                                    }
+                                                },
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "description": "bad_request (send exactly one of coordinates or waypoints), bad_coordinates, coordinates_too_sparse (two points more than 1.5 km apart), coordinates_not_matched, bad_waypoints (2 to 7 points), bad_vehicle, bad_date, bad_currency, payload_too_large (2 MB); with reason no_route (no truck route between the waypoints for this vehicle on this date), route_too_long (6000 km), route_refused / occupied_ua (line into Russia, Kaliningrad or the occupied territory of Ukraine)."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "coordinates": {
+                                        "description": "(JSON body, this or waypoints) The route line as [[lon, lat], ...] — GeoJSON order, points at most ~1 km apart (a decoded route geometry), up to 50,000 points and 6000 km. It is matched to our road graph and priced as sent."
+                                    },
+                                    "waypoints": {
+                                        "description": "(JSON body, this or coordinates) 2 to 7 points as [lon, lat] or {lat, lon}: origin, up to 5 via points, destination. We compute the fastest truck route for this vehicle and price it. Dated driving bans do not change this route; for a ban-aware plan call truck-route and send its geometry as coordinates."
+                                    },
+                                    "vehicle": {
+                                        "description": "(JSON body) {class: hgv (default) or car, axles: 2-12 (default 5), gross_weight_t: 3.5-60 (default 40), euro: 0-6 (default 6), co2_class: 1-5 (default none)}. For class car, axles, gross_weight_t, euro and co2_class are not used."
+                                    },
+                                    "date": {
+                                        "description": "(JSON body) Travel date YYYY-MM-DD within one year of today (default today). Tariffs valid on that date are used; with waypoints, the route is computed for that day."
+                                    },
+                                    "currency": {
+                                        "description": "(JSON body) ISO 4217 code for total (default EUR), e.g. PLN, CZK, HUF, RON, BGN, CHF, SEK, DKK. All line items stay in EUR."
+                                    }
+                                }
+                            },
+                            "example": {
+                                "waypoints": [
+                                    [
+                                        16.9252,
+                                        52.4064
+                                    ],
+                                    [
+                                        14.4378,
+                                        50.0755
+                                    ]
+                                ],
+                                "vehicle": {
+                                    "axles": 5,
+                                    "gross_weight_t": 40,
+                                    "euro": 6
+                                },
+                                "currency": "EUR"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
