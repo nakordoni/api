@@ -1,5 +1,5 @@
 # Nakordoni Developer API — OpenAPI 3.0 spec
-# Generated 2026-10-28
+# Generated 2026-12-01
 # Regenerate: sudo -u www-data php /var/www/html/helpers/push_github_docs.php --file=openapi.yaml
 
 openapi:3.0.3
@@ -421,7 +421,7 @@ paths:
           type: string
       - name: fuel_type
         in: query
-        description: "Optional, for mode=nearest: diesel | e5 | e10 | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | adblue | e85 | lng (availability varies by station/region). Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
+        description: "Optional, for mode=nearest: diesel | e5 | e10 | petrol95_premium | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | biocng | adblue | e85 | lng | biolng (prices per litre; per kg for cng, biocng, lng and biolng; availability varies by station/region). Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
         schema: 
           type: string
       - name: lang
@@ -457,7 +457,7 @@ paths:
           type: string
       - name: fuel_type
         in: query
-        description: "diesel (default) | e5 | e10 | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | adblue | e85 | lng — availability is per country, not per platform. Read `available_fuel_types` in the response and pick from it; a grade absent from that list returns an empty `cities` array with a `note`, not a fallback grade. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
+        description: "diesel (default) | e5 | e10 | petrol95_premium | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | biocng | adblue | e85 | lng | biolng (prices per litre; per kg for cng, biocng, lng and biolng) — availability is per country, not per platform. Read `available_fuel_types` in the response and pick from it; a grade absent from that list returns an empty `cities` array with a `note`, not a fallback grade. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
         schema: 
           type: string
       - name: lang
@@ -535,7 +535,7 @@ paths:
 /truck-parkings: 
   get: 
     summary: Truck Parking API
-    description: "The closest truck parkings, Autohöfe and truck stops to a point or city — sorted by distance with distance_km, name, coordinates and country. 22k+ named locations across Europe."
+    description: "The closest truck parkings, Autohöfe and truck stops to a point or city — sorted by distance with distance_km, name, coordinates, country and amenities. 118,000+ named locations in 62 countries, the same parking data our TruckTurn truck navigation uses."
     operationId: get_truck_parkings
     parameters:       - name: lat
         in: query
@@ -570,6 +570,11 @@ paths:
       - name: lang
         in: query
         description: Language for country names (default en)
+        schema: 
+          type: string
+      - name: dataset
+        in: query
+        description: "Optional. legacy = the previous dataset (before 2026-11-11: about 22k locations, old ids) for the transition; available until 2026-12-31. Omit for the current dataset."
         schema: 
           type: string
     responses: 
@@ -1095,12 +1100,17 @@ paths:
           type: string
       - name: fuel_type
         in: query
-        description: "Optional filter: diesel | e5 | e10 | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | adblue | e85 | lng (availability varies by station/region; Polish stations report Pb95 as e5, Pb98 as superplus and ON as diesel). Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
+        description: "Optional filter: diesel | e5 | e10 | petrol95_premium | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | biocng | adblue | e85 | lng | biolng (prices per litre; per kg for cng, biocng, lng and biolng; availability varies by station/region; Polish stations report Pb95 as e5, Pb98 as superplus and ON as diesel). Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
         schema: 
           type: string
       - name: limit
         in: query
         description: "Max stations (default 5, max 20)"
+        schema: 
+          type: string
+      - name: truck_friendly
+        in: query
+        description: "Optional filter: 1 = only stations flagged as usable by trucks (truck_friendly true). Any other value is ignored."
         schema: 
           type: string
       - name: lang
@@ -1223,12 +1233,17 @@ paths:
           type: string
       - name: fuel_type
         in: query
-        description: "diesel (default) | e5 | e10 | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | adblue | e85 | lng — price ranking is per fuel type. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
+        description: "diesel (default) | e5 | e10 | petrol95_premium | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | biocng | adblue | e85 | lng | biolng (prices per litre; per kg for cng, biocng, lng and biolng) — price ranking is per fuel type. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
         schema: 
           type: string
       - name: limit
         in: query
         description: "Max stations (default 5, max 20)"
+        schema: 
+          type: string
+      - name: truck_friendly
+        in: query
+        description: "Optional filter: 1 = only stations flagged as usable by trucks (truck_friendly true). Any other value is ignored."
         schema: 
           type: string
       - name: lang
@@ -1250,7 +1265,7 @@ paths:
 /fuel-grades: 
   get: 
     summary: Fuel Grade Names API
-    description: "The naming table behind every fuel product: our canonical grade vocabulary (diesel, premdiesel, truckdiesel, hvo, petrol92, e5, e10, superplus, super100, e85, lpg, cng, lng, adblue) and what each grade is called at a pump in 41 European countries — ON and Olej napędowy in Poland, Nafta in Czechia, Gázolaj in Hungary, Motorină in Romania and Moldova, ДП in Ukraine, Motorin in Turkey, Gasóleo in Portugal and Spain. Every name listed here is accepted by the fuel_type parameter of the fuel, fuel-local, fuel-stations, fuel-cheapest and fuel-cities products, so you can pass a driver's own wording straight through. Resolution is country-first because the same word is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one — send `country` together with a local name. This is a NAMING table and is deliberately wider than our price coverage: it answers what a grade is called in a country whether or not we quote a price there (we hold no station prices for TR or MD at all), and `station_level` on each grade says only which grades station feeds report anywhere. Pass `fuel_type` to probe one name and get back the canonical grade it resolves to, or null when we cannot place it — we never guess a default grade. Each grade also carries priced_countries and priced_station_counts, measured from the live station index rather than written down, so you can tell a name we ACCEPT in a country (the `countries` table) from a grade we actually QUOTE there; with ?country= each grade additionally carries priced_here, and 0 is a real answer meaning the pump word exists locally but no feed prices it."
+    description: "The naming table behind every fuel product: our canonical grade vocabulary of 17 grades (diesel, premdiesel, truckdiesel, hvo, petrol92, e5, e10, petrol95_premium, superplus, super100, e85, lpg, cng, biocng, lng, biolng, adblue; prices are per litre, per kg for cng, biocng, lng and biolng) and what each grade is called at a pump in 41 European countries — ON and Olej napędowy in Poland, Nafta in Czechia, Gázolaj in Hungary, Motorină in Romania and Moldova, ДП in Ukraine, Motorin in Turkey, Gasóleo in Portugal and Spain. Every name listed here is accepted by the fuel_type parameter of the fuel, fuel-local, fuel-stations, fuel-cheapest and fuel-cities products, so you can pass a driver's own wording straight through. Resolution is country-first because the same word is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one — send `country` together with a local name. This is a NAMING table and is deliberately wider than our price coverage: it answers what a grade is called in a country whether or not we quote a price there (we hold no station prices for TR or MD at all), and `station_level` on each grade says only which grades station feeds report anywhere. Pass `fuel_type` to probe one name and get back the canonical grade it resolves to, or null when we cannot place it — we never guess a default grade. Each grade also carries priced_countries and priced_station_counts, measured from the live station index rather than written down, so you can tell a name we ACCEPT in a country (the `countries` table) from a grade we actually QUOTE there; with ?country= each grade additionally carries priced_here, and 0 is a real answer meaning the pump word exists locally but no feed prices it."
     operationId: get_fuel_grades
     parameters:       - name: country
         in: query
@@ -1305,7 +1320,7 @@ paths:
           type: string
       - name: fuel_type
         in: query
-        description: "Optional station-tier filter: diesel | e5 | e10 | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | adblue | e85 | lng. Ignored at country tier, which always returns every grade the country reports. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
+        description: "Optional station-tier filter: diesel | e5 | e10 | petrol95_premium | superplus | super100 | premdiesel | truckdiesel | hvo | lpg | cng | biocng | adblue | e85 | lng | biolng (prices per litre; per kg for cng, biocng, lng and biolng). Ignored at country tier, which always returns every grade the country reports. Local pump names are accepted as well — ON, Olej napędowy, Pb95, Nafta, Dizel, Gázolaj, Motorină, Benzină 95, ДП, А-95, Motorin, Gasóleo, Sans plomb 95, Bleifrei … — resolved against `country` (or, for coordinate products, the country the point falls in), because the same wording is not the same grade everywhere: “95” is E10 at a Danish, Finnish, French, British, Belgian or Dutch pump and E5 at a Polish or German one. The response echoes `fuel_type` (canonical), `fuel_type_requested` (as you typed it) and `fuel_type_local`. A name we cannot place is never swapped for a default grade — the answer comes back empty and says so. Full table of names per country: /api/v2/data/fuel-grades."
         schema: 
           type: string
       - name: limit
@@ -1600,7 +1615,7 @@ paths:
           type: string
       - name: lang
         in: query
-        description: "Language(s) for the localized `name` field (default en) — same 24-language translator as the nakordoni.eu holiday calendar page. Falls back to the local/English name for anything not yet cached. Comma-separated for several, up to 10, e.g. lang=en,uk,pl — `name` stays the first requested language; every holiday also gets a `names` object keyed by language code with all of them."
+        description: "Language(s) for the localized `name` field (default en) — same translator as the nakordoni.eu holiday calendar page (25 site languages plus hr, nl, pt). Falls back to the local/English name for anything not yet cached; for hr, nl, pt a foreign holiday falls back to English. Comma-separated for several, up to 10, e.g. lang=en,uk,pl — `name` stays the first requested language; every holiday also gets a `names` object keyed by language code with all of them."
         schema: 
           type: string
     responses: 
@@ -1840,7 +1855,7 @@ paths:
           type: string
       - name: lang
         in: query
-        description: Language for condition and severity names (any of the 25 site languages; default en)
+        description: "Language for condition and severity names (any of the 25 site languages plus hr, nl, pt; default en)"
         schema: 
           type: string
       - name: sources
@@ -1903,16 +1918,16 @@ paths:
 /road-conditions: 
   get: 
     summary: Road Conditions API
-    description: "Live road conditions on the approaches to a border crossing: accidents, roadworks, closures, congestion, weather hazards, potholes and ice. Merges our own driver reports with the incident feeds our navigator runs on (national road authorities and other traffic feeds) — deduplicated across feeds, each row carrying a stable opaque id. Without coordinates the answer is scoped to the BORDER CORRIDORS rather than a whole country: the last 50 km of the main road from each capital to the crossing, on both sides of the border. Pass ?ppid= for one crossing, or lat/lng+radius for a plain radius search anywhere."
+    description: "Live road conditions on the approaches to a border crossing: accidents, roadworks, closures, congestion, weather hazards, potholes and ice. Merges our own driver reports with the incident feeds our navigator runs on, deduplicated across feeds, each row carrying a stable opaque id. Send ppid for one crossing, lat and lng for a radius search of up to 50 km, or country for the corridors of all its checkpoints. A corridor is the last 50 km of the main road to the crossing, on both sides of the border. Nothing farther than 100 km from a land border is returned."
     operationId: get_road_conditions
     parameters:       - name: country
         in: query
-        description: "ISO-2 country code (optional). Returns that country's side of the border corridors — not a country-wide dump"
+        description: "ISO-2 country code. Use it if you send neither ppid nor lat+lng. Returns the corridors of all checkpoints on that country's side, not the whole country. A country with no checkpoints returns no items"
         schema: 
           type: string
       - name: ppid
         in: query
-        description: "Checkpoint ID, e.g. id_13 (optional). Scopes the answer to that crossing's corridor: the last 50 km of the main road to it on BOTH sides of the border"
+        description: "Checkpoint ID, e.g. id_13. Send ppid or lat+lng, or country for all its checkpoints; a call with none of them gets 400. Scopes the answer to that crossing's corridor: the last 50 km of the main road to it on BOTH sides of the border"
         schema: 
           type: string
       - name: condition_type
@@ -1927,7 +1942,7 @@ paths:
           type: string
       - name: lat
         in: query
-        description: "Latitude (optional) — with lng, switches to a plain radius search"
+        description: "Latitude (optional) — with lng, switches to a radius search. Only conditions within 100 km of a land border are returned"
         schema: 
           type: string
       - name: lng
@@ -1937,7 +1952,7 @@ paths:
           type: string
       - name: radius
         in: query
-        description: "Radius km (default 50). Applies ONLY with lat+lng; on the corridor path the road itself is the filter, not a circle"
+        description: "Radius km (default 50, maximum 50; a larger value is treated as 50). Applies ONLY with lat+lng; on the corridor path the road itself is the filter, not a circle"
         schema: 
           type: string
       - name: sources
@@ -1962,7 +1977,7 @@ paths:
           type: string
       - name: lang
         in: query
-        description: Language for condition_type_name / severity_name labels — all 24 site languages (default uk)
+        description: "Language for condition_type_name / severity_name labels — all 25 site languages plus hr, nl, pt (default uk)"
         schema: 
           type: string
     responses: 
@@ -2324,7 +2339,7 @@ paths:
 /truck-route: 
   get: 
     summary: Truck Route API
-    description: "Truck routing API with fuel stations and truck parking along the route, plus weigh stations and a driver rest plan. Send origin, destination and your vehicle (height, weight, length, width, axle load, hazmat) and get an HGV-legal route with the restrictions and dated truck driving bans it meets, the border crossings on it with their live wait, priced fuel stations, truck parkings (secure flag, capacity, amenities) and weighbridges within a corridor of the line. With include=rest the EU 561/2006 rules are applied to your driver state: 45-minute breaks at most 4 h 30 apart, daily rests before the 9 h / 10 h limit, each placed at a real parking before the limit is reached, weekend and holiday bans waited out, border waits on the timeline, single or double crew — and the ETA includes all of it. The rest plan is a planning aid, not a tachograph record. Beta: vehicle_type=motorhome plans private motorhomes (no rest plan; tolls priced with motorhome rules per country)."
+    description: "Truck routing API with fuel stations and truck parking along the route, plus weigh stations and a driver rest plan. Send origin, destination and your vehicle (height, weight, length, width, axle load, hazmat) and get an HGV-legal route with the restrictions and dated truck driving bans it meets, the border crossings on it with their live wait, priced fuel stations, truck parkings (secure flag, capacity, amenities) and weighbridges within a corridor of the line. With include=rest the EU 561/2006 rules are applied to your driver state: 45-minute breaks at most 4 h 30 apart, daily rests before the 9 h / 10 h limit, each placed at a real parking before the limit is reached, weekend and holiday bans waited out, border waits on the timeline, single or double crew — and the ETA includes all of it. The rest plan is a planning aid, not a tachograph record. include=fuel_plan plans where to refuel and how many litres for your tank."
     operationId: get_truck_route
     parameters:       - name: from
         in: query
@@ -2363,7 +2378,7 @@ paths:
           type: string
       - name: vehicle_type
         in: query
-        description: "truck (default) or motorhome (beta). motorhome: height, weight, width, length and axle-load limits and every \"no trucks\" / weight-category sign apply (strict); weekend, holiday and night bans for goods vehicles are not applied (listed with applies=false), city-centre and low-emission zones still apply; ETA uses motorhome speed limits (over 3.5 t, Germany motorway 80 km/h); no rest plan and no weigh stations; tolls use motorhome rules per country (see data.tolls and the Motorhome section below). Bans: up to 7.5 t no weekend/holiday/night ban applies (Austria and Slovakia only with a trailer); over 7.5 t they are lifted in CH, DE, FR, HU and IT. weight is required; crew, driven_*, reduced_*, extended_* and last_weekly_rest_end are rejected with 400."
+        description: "truck (default): a heavy goods vehicle. Every restriction, driving ban, EU 561/2006 rest plan, weigh station and truck toll in this reference applies to it."
         schema: 
           type: string
       - name: height
@@ -2443,7 +2458,7 @@ paths:
           type: string
       - name: include
         in: query
-        description: "Comma list of fuel, parking, weigh, rest (default: all four)"
+        description: "Comma list of fuel, parking, weigh, rest (default: all four); add fuel_plan (never in the default, needs tank_l) for refuelling stops"
         schema: 
           type: string
       - name: corridor_km
@@ -2454,6 +2469,61 @@ paths:
       - name: fuel
         in: query
         description: "Fuel grades to price, comma list (default diesel)"
+        schema: 
+          type: string
+      - name: tank_l
+        in: query
+        description: "include=fuel_plan: usable tank size in litres, 20–1500 (required with fuel_plan)"
+        schema: 
+          type: string
+      - name: consumption_l100
+        in: query
+        description: "include=fuel_plan: consumption in litres per 100 km, 3–60 (default 30)"
+        schema: 
+          type: string
+      - name: start_fuel_pct
+        in: query
+        description: "include=fuel_plan: tank level at departure in %, 5–100 (default 100)"
+        schema: 
+          type: string
+      - name: reserve_pct
+        in: query
+        description: "include=fuel_plan: the plan never lets the tank drop below this %, 5–50 (default 15). The grade planned is the first one in fuel"
+        schema: 
+          type: string
+      - name: rest_every_min
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: break_min
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: day_drive_max_min
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: night_min
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: night_start_after
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: night_end_not_before
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
+        schema: 
+          type: string
+      - name: goods_or_towing
+        in: query
+        description: "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route)."
         schema: 
           type: string
       - name: depart_at
@@ -2519,6 +2589,272 @@ paths:
       - name: lang
         in: query
         description: Language code for names and messages (default en)
+        schema: 
+          type: string
+    responses: 
+      200: 
+        description: Success
+        content: 
+          application/json: 
+            schema: 
+              type: object
+      401: 
+        description: Unauthorized
+      429: 
+        description: Rate limit exceeded
+/motorhome-route: 
+  get: 
+    summary: Motorhome Route API
+    description: "Motorhome routing API for private motorhomes (beta). Send origin, destination, weight and the size of your motorhome and get a route that keeps to every height, weight, width, length and axle-load limit and every \"no trucks\" / weight-category sign, with motorhome tolls priced per country (VAT included, truck rates never used), motorhome speed limits per country and weight class in the ETA, campsites, camper stops, parkings and priced fuel stations along the line, border crossings with their wait, and dated driving bans that still apply to your weight. include=rest gives a motorhome break and overnight plan (recommendations, not EU 561/2006); include=fuel_plan plans where to refuel. Same engine and same answer as the Truck Route API with vehicle_type=motorhome, with its own daily allowance."
+    operationId: get_motorhome_route
+    parameters:       - name: from
+        in: query
+        description: "Origin as lat,lon (required unless from_city is given), e.g. 52.2297,21.0122"
+        schema: 
+          type: string
+      - name: to
+        in: query
+        description: "Destination as lat,lon (required unless to_city is given)"
+        schema: 
+          type: string
+      - name: from_city
+        in: query
+        description: Origin city name instead of coordinates (add from_country for accuracy)
+        schema: 
+          type: string
+      - name: from_country
+        in: query
+        description: "ISO 3166-1 alpha-2 country of from_city, e.g. PL"
+        schema: 
+          type: string
+      - name: to_city
+        in: query
+        description: Destination city name instead of coordinates
+        schema: 
+          type: string
+      - name: to_country
+        in: query
+        description: "ISO 3166-1 alpha-2 country of to_city"
+        schema: 
+          type: string
+      - name: via
+        in: query
+        description: "Up to 5 waypoints as lat,lon|lat,lon"
+        schema: 
+          type: string
+      - name: vehicle_type
+        in: query
+        description: "Optional. motorhome (the default and only value). Any other value, e.g. truck, is rejected with 400; use truck-route for trucks."
+        schema: 
+          type: string
+      - name: height
+        in: query
+        description: Vehicle height in metres (1.0–5.0)
+        schema: 
+          type: string
+      - name: weight
+        in: query
+        description: "Gross vehicle weight in tonnes (1–60), required: speed limits, signs, toll classes and bans depend on it"
+        schema: 
+          type: string
+      - name: length
+        in: query
+        description: Vehicle length in metres (2–30)
+        schema: 
+          type: string
+      - name: width
+        in: query
+        description: Vehicle width in metres (1.0–3.5)
+        schema: 
+          type: string
+      - name: axle_load
+        in: query
+        description: Axle load in tonnes (1–20)
+        schema: 
+          type: string
+      - name: axles
+        in: query
+        description: Number of axles (2–12); used for routing and for motorhome toll classes
+        schema: 
+          type: string
+      - name: trailers
+        in: query
+        description: Number of trailers (0–3); a trailer changes which bans apply (Austria and Slovakia) and toll classes
+        schema: 
+          type: string
+      - name: hazmat
+        in: query
+        description: "Dangerous goods: 0 (default), 1 = ADR load with class not given, or a comma list of ADR classes 1–9 and/or explosive, gas, flammable, flammable_solid, oxidizing, poison, radioactive, corrosive, harmful_to_water"
+        schema: 
+          type: string
+      - name: adr_tunnel
+        in: query
+        description: "ADR tunnel restriction code of the load: B, C, D or E. Tunnels whose category forbids it are avoided (implies hazmat)"
+        schema: 
+          type: string
+      - name: avoid
+        in: query
+        description: "Comma list of tolls, ferries, motorways, borders, tunnels, unpaved, low_emission_zones"
+        schema: 
+          type: string
+      - name: emission_class
+        in: query
+        description: "Vehicle emission class euro0 … euro6; used for low-emission-zone checks and distance-toll rates (AT, CZ, SI, BG; Euro 6 assumed when not sent)"
+        schema: 
+          type: string
+      - name: alternatives
+        in: query
+        description: "Number of alternative routes, 0–2 (default 0; routes without via points only)"
+        schema: 
+          type: string
+      - name: geometry
+        in: query
+        description: "polyline5 (default), polyline6 or geojson"
+        schema: 
+          type: string
+      - name: arrive_at
+        in: query
+        description: Wanted arrival as RFC 3339; the departure is planned backwards including breaks and rests (instead of depart_at)
+        schema: 
+          type: string
+      - name: route_type
+        in: query
+        description: fastest (default) or eco
+        schema: 
+          type: string
+      - name: include
+        in: query
+        description: "Comma list of fuel, parking, rest (default: fuel, parking). rest = the motorhome break and overnight plan (only when sent). weigh is not offered (warning include_not_available). Add fuel_plan (needs tank_l) for refuelling stops"
+        schema: 
+          type: string
+      - name: corridor_km
+        in: query
+        description: "Max distance from the route for fuel, parking and weigh stations, 0.2–5 km (default 2)"
+        schema: 
+          type: string
+      - name: fuel
+        in: query
+        description: "Fuel grades to price, comma list (default diesel)"
+        schema: 
+          type: string
+      - name: tank_l
+        in: query
+        description: "include=fuel_plan: usable tank size in litres, 20–1500 (required with fuel_plan)"
+        schema: 
+          type: string
+      - name: consumption_l100
+        in: query
+        description: "include=fuel_plan: consumption in litres per 100 km, 3–60 (default 13)"
+        schema: 
+          type: string
+      - name: start_fuel_pct
+        in: query
+        description: "include=fuel_plan: tank level at departure in %, 5–100 (default 100)"
+        schema: 
+          type: string
+      - name: reserve_pct
+        in: query
+        description: "include=fuel_plan: the plan never lets the tank drop below this %, 5–50 (default 15). The grade planned is the first one in fuel"
+        schema: 
+          type: string
+      - name: rest_every_min
+        in: query
+        description: "include=rest: a break after at most this many minutes of driving, 60–300 (default 150, a recommendation: private motorhomes up to 7.5 t have no binding driving-time law)"
+        schema: 
+          type: string
+      - name: break_min
+        in: query
+        description: "include=rest: break length in minutes, 5–120 (default 20)"
+        schema: 
+          type: string
+      - name: day_drive_max_min
+        in: query
+        description: "include=rest: overnight stop when the day's driving reaches this many minutes, 120–720 (default 540 = 9 h, a recommendation, not a legal limit)"
+        schema: 
+          type: string
+      - name: night_min
+        in: query
+        description: "include=rest: minimum overnight stop length in minutes, 60–900 (default 600)"
+        schema: 
+          type: string
+      - name: night_start_after
+        in: query
+        description: "include=rest: HH:MM local time, 12:00–21:30 (default 17:00). When the day would run past 22:00, the overnight stop is placed at a parking reached between this time and 22:00 (local time at the stop), within the break and daily-driving limits"
+        schema: 
+          type: string
+      - name: night_end_not_before
+        in: query
+        description: "include=rest: HH:MM local time, 04:00–11:00 (default 07:00, a recommendation). An overnight stop never ends before this time at the stop location; it is lengthened instead"
+        schema: 
+          type: string
+      - name: goods_or_towing
+        in: query
+        description: "include=rest: 0 or 1 (default 0). Send 1 when the motorhome carries goods or tows (own car, trailer, horse). With weight over 7.5 t, EU 561/2006 is then applied on the EU/EEA parts of the route: a 45-minute break after at most 4 h 30 of driving, at most 9 h driving per day (the 10 h extension is not planned), a daily rest of at least 11 h; those rows have rule eu561_motorhome. The 15 + 30 split break is not planned; weekly limits are not checked. Not applied in Switzerland (low to medium confidence) and outside EU/EEA. At or below 7.5 t, or with 0, the motorhome plan is unchanged"
+        schema: 
+          type: string
+      - name: depart_at
+        in: query
+        description: "Departure as ISO 8601 with time zone, up to 14 days ahead (default: now)"
+        schema: 
+          type: string
+      - name: aliases
+        in: query
+        description: "Accepted for easy switching: depart → depart_at, departAt, arriveAt, vehicleHeight, vehicleWidth, vehicleLength, vehicleWeight (kg or t), vehicleAxleWeight / axleWeight → axle_load, vehicleNumberOfAxles / axleCount → axles, vehicleTrailers → trailers, vehicleAdrTunnelRestrictionCode → adr_tunnel, vehicleEmissionClass → emission_class, maxAlternatives → alternatives, waypoints → via"
+        schema: 
+          type: string
+      - name: traffic
+        in: query
+        description: "forecast (default), live or off. forecast = learned recurring congestion + live traffic near the departure + roadworks, closures and weather at the passing time; live = current traffic without the learned pattern; off = no traffic layer (free-flow drive time)"
+        schema: 
+          type: string
+      - name: lang
+        in: query
+        description: Language code for names and messages (default en)
+        schema: 
+          type: string
+      - name: crew
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: driven_since_break_min
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: driven_today_min
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: driven_week_min
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: driven_last_week_min
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: reduced_daily_rests_used
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: extended_days_used
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: last_weekly_rest_end
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
+        schema: 
+          type: string
+      - name: reduced_weekly_ok
+        in: query
+        description: "Truck only (EU 561/2006 driver hours): not accepted, 400 bad_request. Use truck-route for trucks."
         schema: 
           type: string
     responses: 
@@ -2807,7 +3143,7 @@ paths:
           type: string
       - name: lang
         in: query
-        description: "Language of the place names and texts, 25 languages (en, uk, pl, de, …). Default en."
+        description: "Language of the place names and texts, 25 site languages (en, uk, pl, de, …) plus hr, nl, pt. Default en."
         schema: 
           type: string
       - name: bus_model
@@ -2910,7 +3246,7 @@ paths:
 /toll-cost: 
   get: 
     summary: Truck Toll Cost API
-    description: "Truck toll cost for a route across Europe. Send the route line as coordinates (for example the geometry from truck-route or from your own router), or just waypoints and we route them with our truck routing. Set the vehicle (axles, gross weight, Euro emission class, CO2 emission class) and get the total in EUR or your currency, a per-country breakdown (tolled km, effective EUR per km, cost, the vehicle class priced, whether a class fallback was used, date of the tariff), motorway concession sections, tunnels and bridges with their own truck tolls (for example Calafat-Vidin) as separate items, and the tolled km in total. Per-km HGV tolls and HGV vignettes (DE, AT, PL, CZ, SK, HU, BG, RO, CH, BE, NL, DK, SE, SI and more) are priced from official tariff tables. Euro and CO2 class specific rates are used where an official tariff for that class is on file; otherwise the default class rate is used and class_fallback is true. In France and Spain, a motorway stretch between two toll stations on the route is priced from the entry/exit tariff of the motorway operator for the vehicle class (France: class 3 for 2 axles, class 4 for 3 or more axles; Spain: Pesados 1 for 2 or 3 axles, Pesados 2 for 4 or more axles) and shown as a motorway_section item; the other tolled km of the country use the per-km average. The French, Italian and Spanish tariffs do not depend on the Euro or CO2 class, so class_fallback is false there. Estimates are net of VAT."
+    description: "Truck toll cost for a route across Europe. Send the route line as coordinates (for example the geometry from truck-route or from your own router), or just waypoints and we route them with our truck routing. Set the vehicle (axles, gross weight, Euro emission class, CO2 emission class) and get the total in EUR or your currency, a per-country breakdown (tolled km, effective EUR per km, cost, the vehicle class priced, whether a class fallback was used, date of the tariff), motorway concession sections, tunnels and bridges with their own truck tolls (for example Calafat-Vidin) as separate items, and the tolled km in total. Per-km HGV tolls and HGV vignettes (DE, AT, PL, CZ, SK, HU, BG, RO, CH, BE, NL, DK, SE, SI and more) are priced from official tariff tables. Euro and CO2 class specific rates are used where an official tariff for that class is on file; otherwise the default class rate is used and class_fallback is true. In France and Spain, a motorway stretch between two toll stations on the route is priced from the entry/exit tariff of the motorway operator for the vehicle class (France: class 3 for 2 axles, class 4 for 3 or more axles; Spain: Pesados 1 for 2 or 3 axles, Pesados 2 for 4 or more axles) and shown as a motorway_section item; the other tolled km of the country use the per-km average. The French, Italian and Spanish tariffs do not depend on the Euro or CO2 class, so class_fallback is false there. Estimates are net of VAT. Cars: send vehicle.class car to price toll plazas on the route plus the cheapest vignette of each vignette country."
     operationId: get_toll_cost
     parameters:       - name: coordinates
         in: query
@@ -2924,7 +3260,7 @@ paths:
           type: string
       - name: vehicle
         in: query
-        description: "(JSON body) {axles: 2-12 (default 5), gross_weight_t: 3.5-60 (default 40), euro: 0-6 (default 6), co2_class: 1-5 (default none)}."
+        description: "(JSON body) {class: hgv (default) or car, axles: 2-12 (default 5), gross_weight_t: 3.5-60 (default 40), euro: 0-6 (default 6), co2_class: 1-5 (default none)}. For class car, axles, gross_weight_t, euro and co2_class are not used."
         schema: 
           type: string
       - name: date
@@ -3053,6 +3389,254 @@ paths:
       - name: image_base64
         in: query
         description: "(JSON body) The image as base64 (a data:image/...;base64, prefix is allowed). Send image_url or image_base64, not both."
+        schema: 
+          type: string
+    responses: 
+      200: 
+        description: Success
+        content: 
+          application/json: 
+            schema: 
+              type: object
+      401: 
+        description: Unauthorized
+      429: 
+        description: Rate limit exceeded
+/pet-recognition: 
+  get: 
+    summary: Pet Recognition API
+    description: "Find out if a photo shows a dog, and which breed. POST one image (JPEG, PNG, WebP, BMP or TIFF, max 8 MB, at least 200 pixels on the shorter side) as a JSON body with image_url or image_base64, as a multipart/form-data upload in the field \"image\", or as the raw bytes with an image/* Content-Type. A dog detector checks the photo first: no dog means 404 no_dog_detected. Then two breed models give up to 3 breeds from a list of 60 common breeds, with scores. Dogs only: cats and other animals are not recognised. The API recognises the breed, not the individual animal. Typical uses: pet apps, smart pet doors, and Home Assistant or other home-automation platforms. The result is a classification with a score, not a guarantee: your system sets the threshold and decides what to do. Images are processed in memory and never stored."
+    operationId: get_pet_recognition
+    parameters:       - name: image_url
+        in: query
+        description: "(JSON body) Public http(s) URL of the image. Max 8 MB, max 3 redirects, 10 s download limit."
+        schema: 
+          type: string
+      - name: image_base64
+        in: query
+        description: "(JSON body) The image as base64 (a data:image/...;base64, prefix is allowed). Send image_url or image_base64, not both."
+        schema: 
+          type: string
+    responses: 
+      200: 
+        description: Success
+        content: 
+          application/json: 
+            schema: 
+              type: object
+      401: 
+        description: Unauthorized
+      429: 
+        description: Rate limit exceeded
+/poi-opinion: 
+  get: 
+    summary: POI Opinion API
+    description: "Send what your users think about any POI that our APIs return (truck parkings, campsites, camper stops, fuel stations, cameras and more): a star rating with a text opinion, a reply to a published opinion, a helpful / not helpful vote on an opinion, an \"overnight stay OK?\" vote on the place, photos and short videos (of an opinion or of the place itself, with the position and view direction where the file has it). Opinions, replies, photos and videos are published only after moderation. Uploads are safe to resend: send client_upload_id and keep the file on the device while the answer says retryable (storage full or busy), then send it again after retry_after seconds; action upload_status tells whether uploads are accepted now. Compress on the device before uploading to save call units (see client_checks); larger photos and longer videos are still accepted but compressed or trimmed by the server at more call units. Published content comes back in the truck-route answer on each parking row: opinions (average stars, count, the newest opinions with replies, votes, photos and videos), overnight_votes, place photos and place videos. Wrong position? action propose_location sends a corrected position (lat, lng, optional entrance_lat / entrance_lng, note, photo_id) for a parking row: at most 2000 m from the published point (more: 422 move_too_far), one open proposal per end user and place (a resend replaces it), checked by a moderator before the published position changes. Identify the POI with ext_source and ext_id (ext_id = the id field of the row in our API answer). Send user_ref, your own stable id of the end user: limits and votes count per end user."
+    operationId: get_poi_opinion
+    parameters:       - name: action
+        in: query
+        description: "(JSON body or query) submit (default) | reply | vote | vote_overnight | add_photo | add_place_photo | add_video | add_place_video | upload_status | propose_location | mine."
+        schema: 
+          type: string
+      - name: user_ref
+        in: query
+        description: "(JSON body or query, required) Your stable id of the end user (1-128 characters; send a hash, not an e-mail). One end user = one vote per opinion / place; per end user per day at most 5 opinions, 20 replies, 200 votes (vote and vote_overnight together) and 20 photos."
+        schema: 
+          type: string
+      - name: ext_source
+        in: query
+        description: "(JSON body or query) POI kind as in our answers: parking (truck-route parkings incl. campsite and camper_stop rows), poi, fuel, camera, report, limit, incident. For submit, vote_overnight, add_place_photo, propose_location (parking only)."
+        schema: 
+          type: string
+      - name: ext_id
+        in: query
+        description: (JSON body or query) The id field of that POI row in our API answer.
+        schema: 
+          type: string
+      - name: lat
+        in: query
+        description: "(JSON body or query) POI latitude — required with lng, name (and country) the first time a POI gets an opinion, vote or place photo. For add_photo: the photo position when the image has no GPS. For propose_location: the proposed new latitude (with lng, required)."
+        schema: 
+          type: string
+      - name: lng
+        in: query
+        description: (JSON body or query) POI longitude (see lat).
+        schema: 
+          type: string
+      - name: name
+        in: query
+        description: (JSON body or query) POI name (first use of a POI).
+        schema: 
+          type: string
+      - name: country
+        in: query
+        description: (JSON body or query) POI country ISO code (first use of a POI).
+        schema: 
+          type: string
+      - name: stars
+        in: query
+        description: "(JSON body, submit) 1-5."
+        schema: 
+          type: string
+      - name: text
+        in: query
+        description: "(JSON body) submit: 10-2000 characters; reply: 2-1000 characters. Texts with offensive words are refused with 422 profanity_needs_edit and the flagged words (nothing is stored)."
+        schema: 
+          type: string
+      - name: lang
+        in: query
+        description: "(JSON body) Language of the text: en, de, fr, it, pl, uk, ru, cs, sk, ro, hu, bg, mk, ka (default en)."
+        schema: 
+          type: string
+      - name: author_name
+        in: query
+        description: "(JSON body, optional) Shown name, at most 100 characters (default \"Driver\")."
+        schema: 
+          type: string
+      - name: recommend
+        in: query
+        description: "(JSON body, submit, optional) true / false."
+        schema: 
+          type: string
+      - name: opinion_id
+        in: query
+        description: "(JSON body or query) reply / vote / add_photo: the opinion id (vote also takes a reply id). A reply to a reply joins the top opinion (one level)."
+        schema: 
+          type: string
+      - name: vote
+        in: query
+        description: "(JSON body, vote) up | down | none. Changing the vote replaces it; the same vote again changes nothing."
+        schema: 
+          type: string
+      - name: overnight_ok
+        in: query
+        description: "(JSON body, vote_overnight) yes | no | none — is an overnight stay OK at this place."
+        schema: 
+          type: string
+      - name: image_base64
+        in: query
+        description: "(JSON body) One photo, JPEG / PNG / WebP, up to 8 MB as sent; up to 25 MB accepted and re-encoded by the server (JPEG, longest side 2560 px, x2 call units, answer compressed_by_server, original_bytes, stored_bytes; pictures over 24 megapixels are downscaled the same way and the answer adds original_megapixels), at least 200 x 200 px (or the multipart field \"image\" with the other fields in the query). submit (optional), add_photo (own opinion), add_place_photo (photo of the place). At most 5 photos per end user per place (place and opinion photos together, rejected ones do not count), at most 4 photos per opinion and 20 per end user per day. GPS position, altitude, view direction and capture time are read from the photo EXIF; the published file carries no metadata."
+        schema: 
+          type: string
+      - name: photo_lat
+        in: query
+        description: "(JSON body or query) submit / add_place_photo: photo position when the image has no GPS, with photo_lng, photo_heading (0-359) and photo_captured_at (ISO 8601). add_photo uses lat, lng, heading, captured_at."
+        schema: 
+          type: string
+      - name: photo_lng
+        in: query
+        description: (JSON body or query) See photo_lat.
+        schema: 
+          type: string
+      - name: photo_heading
+        in: query
+        description: (JSON body or query) See photo_lat.
+        schema: 
+          type: string
+      - name: photo_captured_at
+        in: query
+        description: (JSON body or query) See photo_lat.
+        schema: 
+          type: string
+      - name: heading
+        in: query
+        description: "(JSON body or query) add_photo / add_video: view direction 0-359 when the file has none (add_place_video accepts it too)."
+        schema: 
+          type: string
+      - name: captured_at
+        in: query
+        description: "(JSON body or query) add_photo / add_video: capture time ISO 8601 when the file has none (add_place_video accepts it too). Always the time the photo / video was TAKEN, also when it is uploaded later."
+        schema: 
+          type: string
+      - name: video
+        in: query
+        description: "(multipart form field) add_video (own opinion) / add_place_video (video of the place): ONE video, MP4, MOV or WebM (the file content is checked, not the name), at most 95 MB; up to 60 seconds served as sent, up to 180 seconds accepted and trimmed by the server to the first 60 seconds (x2 call units, answer trimmed_by_server, original_seconds). The other fields go as form fields or in the query. At most 1 video per end user per place (place and opinion videos together, rejected ones do not count), 3 per end user per day. Position, view direction and capture time are read from the video metadata (else lat / lng / heading / captured_at; video_lat ... for add_place_video); the published video is converted to MP4 (H.264, at most 1280 px) and carries no metadata. Published only after moderation."
+        schema: 
+          type: string
+      - name: video_base64
+        in: query
+        description: (JSON body) A small video (at most 8 MB) instead of the multipart field "video".
+        schema: 
+          type: string
+      - name: video_lat
+        in: query
+        description: "(JSON body or query) add_place_video: video position when the video has none, with video_lng, video_heading (0-359), video_captured_at (ISO 8601)."
+        schema: 
+          type: string
+      - name: video_lng
+        in: query
+        description: (JSON body or query) See video_lat.
+        schema: 
+          type: string
+      - name: video_heading
+        in: query
+        description: (JSON body or query) See video_lat.
+        schema: 
+          type: string
+      - name: video_captured_at
+        in: query
+        description: (JSON body or query) See video_lat.
+        schema: 
+          type: string
+      - name: client_upload_id
+        in: query
+        description: "(JSON body or query, optional) add_photo / add_place_photo / add_video / add_place_video: your id of this upload (a UUID, at most 64 characters), kept per end user. Sending the same upload again with the same client_upload_id answers the first result again (same photo / video id, replayed true): nothing is stored twice and no limit counts twice."
+        schema: 
+          type: string
+      - name: entrance_lat
+        in: query
+        description: "(JSON body, propose_location, optional) Position of the entrance of the place, with entrance_lng (both or neither). Kept for the moderator; it is not published."
+        schema: 
+          type: string
+      - name: entrance_lng
+        in: query
+        description: "(JSON body, propose_location, optional) See entrance_lat."
+        schema: 
+          type: string
+      - name: note
+        in: query
+        description: "(JSON body, propose_location, optional) Why the position is wrong, at most 500 characters (shown to the moderator only)."
+        schema: 
+          type: string
+      - name: photo_id
+        in: query
+        description: "(JSON body, propose_location, optional) Id of an approved photo of this same place that shows the right position (the photo id from the photos[] of the truck-route row)."
+        schema: 
+          type: string
+    responses: 
+      200: 
+        description: Success
+        content: 
+          application/json: 
+            schema: 
+              type: object
+      401: 
+        description: Unauthorized
+      429: 
+        description: Rate limit exceeded
+/fuel-report: 
+  get: 
+    summary: Fuel Report API (send prices)
+    description: "Send the fuel prices you or your users see at a station, so the next driver gets a fresher price. POST a JSON body with the station id from fuel-stations, the prices per grade and when they were seen. Every price is checked: the grade name is matched like the fuel_type parameter (Diesel, ON, Nafta, 95 ...), the currency must be the currency of the station's country or EUR, the price must be plausible for that grade and country, and the observation may be at most 6 hours old. A price that differs by more than 15 % from the price we hold waits (pending) until a second, independent account reports the same price within 6 hours. A checked price joins our station data; it never replaces a newer price we already hold. Limits per API key: 30 reports per hour, 200 per 24 hours, and one report per station and grade per 30 minutes. Use dry=true while you build your integration: the same checks run and you get the same answer, but the price is not used."
+    operationId: get_fuel_report
+    parameters:       - name: station_id
+        in: query
+        description: "(JSON body, required) Our station id: data.stations[].id from fuel-stations (or fuel-cheapest)."
+        schema: 
+          type: string
+      - name: prices
+        in: query
+        description: "(JSON body, required) List of {grade, price, currency}, at most 17. grade: a canonical grade (diesel, e5, e10, lpg, biocng ...) or a local pump name (see fuel-grades). price: price per litre (per kg for CNG, LNG, Bio-CNG and Bio-LNG). currency: ISO code (PLN, EUR, CZK ...), the station's local currency or EUR."
+        schema: 
+          type: string
+      - name: observed_at
+        in: query
+        description: "(JSON body, optional) When the price was seen, ISO 8601 with offset, at most 6 hours ago, not in the future. Default: now."
+        schema: 
+          type: string
+      - name: dry
+        in: query
+        description: "(JSON body or query, optional) true / 1 = test call: all checks run and the answer is the same, but the price is not used. Counts against the limits."
         schema: 
           type: string
     responses: 
