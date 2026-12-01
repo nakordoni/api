@@ -1,0 +1,409 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Cool Spots for Dogs API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/dog-cool-spots"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "dog-cool-spots",
+            "description": "Cool Spots for Dogs API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/dog-cool-spots"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/dog-cool-spots": {
+            "get": {
+                "tags": [
+                    "dog-cool-spots"
+                ],
+                "summary": "Cool Spots for Dogs API",
+                "description": "Places to cool a dog down near a point: safe water access on lake and river shores, bathing places, drinking water, forests, all-day shaded patches of grass or footway, dog parks and dog-friendly indoor places. Each spot comes with walking distance, shade now and over the next 2 hours, nearby water, surface and a score. Shade coverage: Poznan (PL); elsewhere in the covered OSM region spots come without shade (shade_unavailable).\n\nExample: `/api/v2/data/dog-cool-spots?lat=52.4083&lon=16.9335&t=2026-07-15T13:00`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/dog-cool-spots",
+                "operationId": "dogCoolSpotsV2",
+                "parameters": [
+                    {
+                        "name": "lat",
+                        "in": "query",
+                        "required": true,
+                        "description": "Latitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lon",
+                        "in": "query",
+                        "required": true,
+                        "description": "Longitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "radius_m",
+                        "in": "query",
+                        "required": false,
+                        "description": "Search radius in metres, 100-5000 (default 1500)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "types",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma list of water_access, drinking_water, forest, shade_allday, dog_park, indoor (default all)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "t",
+                        "in": "query",
+                        "required": false,
+                        "description": "Local ISO time (default now)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "distance (default) | score",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "Max spots, 1-60 (default 25)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "coverage": {
+                                                    "description": "shade active | unavailable, city and OSM region used."
+                                                },
+                                                "context": {
+                                                    "description": "Local time, sun position, weather (temp_c, cloud_pct, heat level)."
+                                                },
+                                                "spots": {
+                                                    "type": "array",
+                                                    "description": "type, name, lat, lon, distance_m, walk_m, walk_min, shade_now (0..1), has_water, water_m, surface (grass, forest, paved, unpaved, sand, indoor), details.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "shade_next": {
+                                                                "description": "Shade every 30 min for the next 2 hours. Not on the Explorer plan."
+                                                            },
+                                                            "score": {
+                                                                "description": "0-100 cool-spot score. Not on the Explorer plan."
+                                                            },
+                                                            "reasons": {
+                                                                "description": "Reason keys (shaded_now, water_nearby, all_day_shade, ...). Not on the Explorer plan."
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
