@@ -1,0 +1,691 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Border Queue API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/border"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "border",
+            "description": "Border Queue API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/border"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v1/data/border/{origin}/{destination}/{crossing_type}": {
+            "get": {
+                "tags": [
+                    "border"
+                ],
+                "summary": "Border Queue API",
+                "description": "All checkpoints on a given border + vehicle type in one call — live queue, wait estimate, and data freshness for every crossing point. Supports a single destination, a comma-separated list, or \"all\" (list and \"all\" both deprecated) to query several neighbours at once. Results sorted by queue length ascending, each checkpoint tagged with its border country.\n\nExample: `/api/v1/data/border/1/2/4`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/border",
+                "operationId": "borderV1",
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "path",
+                        "required": true,
+                        "description": "Origin country code (URL path segment): 1=Ukraine, 2=Poland, 3=Slovakia, 4=Hungary, 5=Romania, 6=Moldova, 7=Belarus, 8=Lithuania, 9=Latvia, 11=Slovenia, 12=Bulgaria, 13=Serbia, 14=Turkey, 15=North Macedonia, 16=Croatia, 17=Bosnia and Herzegovina, 18=Germany, 19=Greece, 20=Italy, 21=Albania, 22=Montenegro, 23=Kosovo.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "destination",
+                        "in": "path",
+                        "required": true,
+                        "description": "Destination (URL path segment): a single country code, a comma-separated list (e.g. 2,3,5), or \"all\" to expand to all neighbours with monitored data. The list and \"all\" are BOTH deprecated and stop working on 2026-10-06 — data is licensed per country, so a request names one country. /api/v4/ takes exactly one destination per call: send one call per destination country.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "crossing_type",
+                        "in": "path",
+                        "required": true,
+                        "description": "Vehicle type (URL path segment): 4=Car, 5=Car. Tax Free, 6=Bus, 7=Pedestrian, 8=Freight Transport, 9=Freight Transport up to 7.5 tons. Other ids exist in the checkpoint directory (ferry 10-13, freight up to 3.5 t 14, rail 15); this product answers 400 for them.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language for checkpoint names in the response (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "origin": {
+                                                            "description": "Numeric country code the path asked for, plus origin_name in the requested language."
+                                                        },
+                                                        "destinations": {
+                                                            "description": "Numeric country codes the call expanded to, plus destination_names."
+                                                        },
+                                                        "crossing_type": {
+                                                            "description": "Vehicle type of every row, plus crossing_type_label."
+                                                        },
+                                                        "checkpoints": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "ppid": {
+                                                                        "description": "Checkpoint ID."
+                                                                    },
+                                                                    "name": {
+                                                                        "description": "Checkpoint name in the requested language."
+                                                                    },
+                                                                    "border": {
+                                                                        "description": "Numeric country code of the neighbour this crossing leads to, plus border_name."
+                                                                    },
+                                                                    "queue": {
+                                                                        "description": "Vehicles counted in the queue right now."
+                                                                    },
+                                                                    "wait_min": {
+                                                                        "description": "Estimated wait in minutes; null where the crossing has no wait signal."
+                                                                    },
+                                                                    "wait_status": {
+                                                                        "description": "Plain-language band for the wait (e.g. free_flow, moderate, heavy)."
+                                                                    },
+                                                                    "trend_percent": {
+                                                                        "description": "Change against the recent baseline, with trend_direction (up | down | flat)."
+                                                                    },
+                                                                    "updated_at": {
+                                                                        "description": "When this reading was taken, plus age_min — how old it is now."
+                                                                    },
+                                                                    "source_url": {
+                                                                        "description": "Public page for the checkpoint, for the attribution link."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "count": {
+                                                            "description": "Number of checkpoints returned; generated_at is when the set was assembled."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        },
+        "/api/v2/data/border/{origin}/{destination}/{crossing_type}": {
+            "get": {
+                "tags": [
+                    "border"
+                ],
+                "summary": "Border Queue API",
+                "description": "Directional border queues. The path order is the travel direction, matched against each checkpoint's own orientation: /1/2/6 = buses UA→PL (Ukrainian-side crossings), /2/1/6 = buses PL→UA (Polish-side crossings) — swap origin/destination for the opposite direction. Each checkpoint also carries a \"stale\" flag, and ?max_age_min=N returns only recently-updated crossings. Everything else matches v1.\n\nExample: `/api/v2/data/border/1/2/6`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/border",
+                "operationId": "borderV2",
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "path",
+                        "required": true,
+                        "description": "Origin country code (URL path segment): 1=Ukraine, 2=Poland, 3=Slovakia, 4=Hungary, 5=Romania, 6=Moldova, 7=Belarus, 8=Lithuania, 9=Latvia, 11=Slovenia, 12=Bulgaria, 13=Serbia, 14=Turkey, 15=North Macedonia, 16=Croatia, 17=Bosnia and Herzegovina, 18=Germany, 19=Greece, 20=Italy, 21=Albania, 22=Montenegro, 23=Kosovo.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "destination",
+                        "in": "path",
+                        "required": true,
+                        "description": "Destination (URL path segment): a single country code, a comma-separated list (e.g. 2,3,5), or \"all\" to expand to all neighbours with monitored data. The list and \"all\" are BOTH deprecated and stop working on 2026-10-06 — data is licensed per country, so a request names one country. /api/v4/ takes exactly one destination per call: send one call per destination country.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "crossing_type",
+                        "in": "path",
+                        "required": true,
+                        "description": "Vehicle type (URL path segment): 4=Car, 5=Car. Tax Free, 6=Bus, 7=Pedestrian, 8=Freight Transport, 9=Freight Transport up to 7.5 tons. Other ids exist in the checkpoint directory (ferry 10-13, freight up to 3.5 t 14, rail 15); this product answers 400 for them.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language for checkpoint names in the response (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "max_age_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Optional freshness filter (query string): return only checkpoints whose live reading is newer than N minutes (also drops those with no reading). Each checkpoint carries a \"stale\" boolean (older than 240 min, or than max_age_min if set).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "origin": {
+                                                            "description": "Numeric country code the path asked for, plus origin_name in the requested language."
+                                                        },
+                                                        "destinations": {
+                                                            "description": "Numeric country codes the call expanded to, plus destination_names."
+                                                        },
+                                                        "crossing_type": {
+                                                            "description": "Vehicle type of every row, plus crossing_type_label."
+                                                        },
+                                                        "checkpoints": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "ppid": {
+                                                                        "description": "Checkpoint ID."
+                                                                    },
+                                                                    "name": {
+                                                                        "description": "Checkpoint name in the requested language."
+                                                                    },
+                                                                    "border": {
+                                                                        "description": "Numeric country code of the neighbour this crossing leads to, plus border_name."
+                                                                    },
+                                                                    "queue": {
+                                                                        "description": "Vehicles counted in the queue right now."
+                                                                    },
+                                                                    "wait_min": {
+                                                                        "description": "Estimated wait in minutes; null where the crossing has no wait signal."
+                                                                    },
+                                                                    "wait_status": {
+                                                                        "description": "Plain-language band for the wait (e.g. free_flow, moderate, heavy)."
+                                                                    },
+                                                                    "trend_percent": {
+                                                                        "description": "Change against the recent baseline, with trend_direction (up | down | flat)."
+                                                                    },
+                                                                    "updated_at": {
+                                                                        "description": "When this reading was taken, plus age_min — how old it is now."
+                                                                    },
+                                                                    "source_url": {
+                                                                        "description": "Public page for the checkpoint, for the attribution link."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "count": {
+                                                            "description": "Number of checkpoints returned; generated_at is when the set was assembled."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        },
+        "/api/v4/data/border/{origin}/{destination}/{crossing_type}": {
+            "get": {
+                "tags": [
+                    "border"
+                ],
+                "summary": "Border Queue API",
+                "description": "Directional border queues, as v2, with two removals. ONE DESTINATION PER CALL: v4 takes a single destination country — neither \"all\" nor a comma-separated list is accepted, and both answer 400. Markets are licensed per country (Developer API Terms, section 7), and any request covering several countries at once returns data an account may not hold, which is the one request shape the market gate cannot police. Query several countries by sending several calls — there is no batching product for borders (`multi` is per-checkpoint, up to 5 PPIDs, and has no concept of a border). Freight is one code: 9 returns every truck lane on the border (v1/v2 split it into 8 and 9, so asking for 9 on UA-PL returned 21 crossings out of 70), and 8 is accepted as an alias of 9. Each row carries its own crossing_type so a merged answer stays inspectable.\n\nExample: `/api/v4/data/border/1/2/9`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/border",
+                "operationId": "borderV4",
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "path",
+                        "required": true,
+                        "description": "Origin country code (URL path segment): 1=Ukraine, 2=Poland, 3=Slovakia, 4=Hungary, 5=Romania, 6=Moldova, 7=Belarus, 8=Lithuania, 9=Latvia, 11=Slovenia, 12=Bulgaria, 13=Serbia, 14=Turkey, 15=North Macedonia, 16=Croatia, 17=Bosnia and Herzegovina, 18=Germany, 19=Greece, 20=Italy, 21=Albania, 22=Montenegro, 23=Kosovo.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "destination",
+                        "in": "path",
+                        "required": true,
+                        "description": "Destination country code — exactly one country. A comma list or \"all\" is rejected with 400.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "crossing_type",
+                        "in": "path",
+                        "required": true,
+                        "description": "Vehicle type (URL path segment): 4=Car, 5=Car. Tax Free, 6=Bus, 7=Pedestrian, 8=Freight Transport, 9=Freight Transport up to 7.5 tons. Other ids exist in the checkpoint directory (ferry 10-13, freight up to 3.5 t 14, rail 15); this product answers 400 for them.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language for checkpoint names in the response (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "max_age_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Optional freshness filter (query string): return only checkpoints whose live reading is newer than N minutes (also drops those with no reading). Each checkpoint carries a \"stale\" boolean.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "checkpoints": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "crossing_type": {
+                                                                        "description": "The crossing's own type — 8 or 9 inside a merged truck answer."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "crossing_type_requested": {
+                                                            "description": "Set only when the request used 8 and it was folded into 9; null otherwise."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
