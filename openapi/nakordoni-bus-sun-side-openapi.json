@@ -1,0 +1,571 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Bus Sun Side API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/bus-sun-side"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "bus-sun-side",
+            "description": "Bus Sun Side API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/bus-sun-side"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/bus-sun-side": {
+            "get": {
+                "tags": [
+                    "bus-sun-side"
+                ],
+                "summary": "Bus Sun Side API",
+                "description": "Which side of a coach gets the sun or the shade on a trip, and which seats are best for shade or for the view. The trip is walked in 5-minute steps: position and heading from the route, solar position at that place and time, then a per-seat estimate for the chosen bus layout. Use a route from our licensed-route registry (route_id), two points (from/to), or POST your own route (stops or a polyline) to also get a seat map, a route map and a timeline as images. Results are an estimate from geometry and solar position; real shade also depends on curtains, buildings, terrain and weather.\n\nExample: `/api/v2/data/bus-sun-side?route_id=521&dir=direct&date=2026-06-21&bus_model=standard_coach&lang=en`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/bus-sun-side",
+                "operationId": "busSunSideV2",
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Route id from our bus route registry (the same ids as the bus pages on nakordoni.eu). Use route_id or from+to.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dir",
+                        "in": "query",
+                        "required": false,
+                        "description": "direct (default) or return.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "description": "Travel date YYYY-MM-DD (default today). The sun position depends on the date.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dep",
+                        "in": "query",
+                        "required": false,
+                        "description": "Departure time HH:MM local to the route (default: the registry timetable).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Free form: start point lat,lon (with to).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Free form: end point lat,lon (with from).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "depart",
+                        "in": "query",
+                        "required": false,
+                        "description": "Free form: departure YYYY-MM-DDTHH:MM, local time of the start point.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language of the place names and texts, 25 site languages (en, uk, pl, de, …) plus hr, nl, pt. Default en.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "bus_model",
+                        "in": "query",
+                        "required": false,
+                        "description": "Bus model id from bus-sun-catalog (default standard_coach). Any field below overrides the model.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "required": false,
+                        "description": "Seat rows, 8-20.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "layout",
+                        "in": "query",
+                        "required": false,
+                        "description": "Seat layout: 2+2, 2+1 or 1+2 (left+right of the aisle).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "door_side",
+                        "in": "query",
+                        "required": false,
+                        "description": "right (continental Europe) or left.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "windshield",
+                        "in": "query",
+                        "required": false,
+                        "description": "large or normal — how much sun the first rows get through the windscreen.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rear_window",
+                        "in": "query",
+                        "required": false,
+                        "description": "none, small or large — sun on the last rows.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "window_height",
+                        "in": "query",
+                        "required": false,
+                        "description": "standard or panoramic (tall side windows).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "deck",
+                        "in": "query",
+                        "required": false,
+                        "description": "single, upper or lower (double-deck coaches).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "mid_door",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 or 0 — middle door present (removes the seats there).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "timeline",
+                        "in": "query",
+                        "required": false,
+                        "description": "0 = leave out the timeline (15-minute rows).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "track",
+                        "in": "query",
+                        "required": false,
+                        "description": "0 = leave out the timed track points.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "weather",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) or 0. With 1, a weather forecast along the trip is used when the trip is within the next 3 days (72 h); later trips and weather=0 use clear sky.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "animation",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) or 0. With 0, the animation block (sun and coach position every 5 minutes) is left out. POST body: animation true|false.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "date / data": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "tz": {
+                                                                    "description": "Travel date and the time zone of the times in the answer."
+                                                                }
+                                                            }
+                                                        },
+                                                        "route": {
+                                                            "description": "id, num, from, to, dir, dep, arr, km (registry route) — or the stops you sent (POST)."
+                                                        },
+                                                        "basis": {
+                                                            "description": "How the timed path was built: timetable (registry or your stop times), router (our road route between points) or geometry (your polyline)."
+                                                        },
+                                                        "bus": {
+                                                            "description": "The bus profile used: model, layout, rows, door_side, windshield, rear_window, window_height, deck, mid_door."
+                                                        },
+                                                        "summary": {
+                                                            "description": "trip_min, daylight_min, night_min and minutes with the sun on the left, right, ahead and behind (weather-weighted when a forecast was used)."
+                                                        },
+                                                        "recommend": {
+                                                            "description": "shade_side, sun_side, shade_pct, best_shade_seats[], best_sun_seats[], confidence (high | medium | low), reason_key; tip_key hot_sun_side when the sunny side is forecast at 28 °C or more. reason_key mostly_cloudy (shade_side any) when the forecast is mostly cloud or rain."
+                                                        },
+                                                        "recommend_clear": {
+                                                            "description": "The same recommendation for a clear sky (no weather)."
+                                                        },
+                                                        "weather_changes_answer": {
+                                                            "description": "true when the forecast changes the shade side compared with recommend_clear."
+                                                        },
+                                                        "weather": {
+                                                            "description": "used, window_h (72), covered_pct, sunny_min, cloudy_min, rain_min, max_temp, note_key (forecast_used | partly_forecast | mostly_cloudy | rain_expected | clear_sky_only)."
+                                                        },
+                                                        "zones": {
+                                                            "description": "front / middle / back: left and right sun exposure 0-100 and rows [first, last] of that part."
+                                                        },
+                                                        "seats": {
+                                                            "description": "layout, rows, cols[], grid[][]: every seat — id (e.g. 4C), side, pos (window | aisle), exp (sun exposure 0-100), door (true next to a door)."
+                                                        },
+                                                        "timeline": {
+                                                            "type": "array",
+                                                            "description": "One row per 15 min: t, lat, lon, hd (heading), az / el (sun azimuth / elevation), side (left | right | ahead | behind | none), w (sun strength); wx {code, f, temp, precip} when a forecast was used."
+                                                        },
+                                                        "track": {
+                                                            "type": "array",
+                                                            "description": "Track points [lat, lon, sun side] for drawing the route (leave out with track=0)."
+                                                        },
+                                                        "input": {
+                                                            "description": "POST only: how your route was read — source, timed_by, stops, points, legs_routed, legs_straight, timezone."
+                                                        },
+                                                        "images": {
+                                                            "description": "POST only: seat_map, route_map, timeline — each {url, format, expires_at}; url = https://api.nakordoni.dev/images/<random name>.<png | webp | jpg> (body format, default png). Files are kept 12 hours. format svg: PNG files plus the seat map as inline SVG (seat_map.svg)."
+                                                        },
+                                                        "embed_html": {
+                                                            "description": "POST only: a self-contained HTML figure with the seat map (inline SVG) to paste into a page; null with embed_html=false."
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
