@@ -1,0 +1,661 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Route Planner API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/route-plan"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "route-plan",
+            "description": "Route Planner API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/route-plan"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/route-plan": {
+            "get": {
+                "tags": [
+                    "route-plan"
+                ],
+                "summary": "Route Planner API",
+                "description": "A door-to-door plan for a border trip, not just a driving time. Returns the route, the crossings actually on it with their live or arrival-time-forecast queue, and the stops a driver really makes — rest breaks, a meal, refuelling — laid out on one timeline. The border is part of that timeline: a long queue satisfies the break that was coming up and resets the driving clock, so a 3-hour wait is never reported as 3 hours PLUS a full set of breaks nobody took. Car stops follow a driving-hygiene model; bus and truck stops respect the mandatory EU 561/2006 rest, and the bus service overhead is calibrated on 1000+ licensed international coach schedules. Set stop_places=1 to name a real rest area or fuel station for each stop. Each border also reports wait_basis: vehicle_lane when your vehicle class has its own measured queue, car_lane when the car-lane queue is the best available signal for that crossing.\n\nExample: `/api/v2/data/route-plan?origin_lat=50.4501&origin_lon=30.5234&dest_lat=52.2297&dest_lon=21.0122&vehicle=car&stop_places=1&lang=en`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/route-plan",
+                "operationId": "routePlanV2",
+                "parameters": [
+                    {
+                        "name": "origin_lat",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin latitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "origin_lon",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin longitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dest_lat",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination latitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dest_lon",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination longitude (required)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "vehicle",
+                        "in": "query",
+                        "required": false,
+                        "description": "car (default), bus or truck — picks both the routing profile and the stop model",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "depart",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO-8601 departure time, up to 14 days ahead (default: now). Drives the arrival-time queue forecast",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "via",
+                        "in": "query",
+                        "required": false,
+                        "description": "Optional waypoints as lat,lon;lat,lon (max 3) — e.g. to route through a different crossing",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "forecast",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) = forecast the queue for your arrival time at each crossing; 0 = use the current queue",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stop_places",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 = name a real rest area / fuel station for each stop (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "overnight",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 = add an advisory overnight stop when the drive exceeds 11 h (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rest_rules",
+                        "in": "query",
+                        "required": false,
+                        "description": "legacy (default in v2) or eu561 — with overnight=1 and vehicle=truck|bus: 9 h driving per day, 11 h daily rest (type overnight, minutes 660), 45 min break after 4 h 30. eu561 is the default from v3",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_since_break_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561 driver state: minutes driven since the last 45 min break (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_today_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: minutes driven since the last daily rest (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "duty_started_min_ago",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: minutes elapsed since the last daily rest ended; the next daily rest must start within 13 h (15 h after a reduced rest) of that (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_week_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: minutes driven this week; at 56 h a weekly_rest stop (45 h) is added (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_fortnight_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: minutes driven in the fortnight; cap 90 h (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "extended_days_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: 10 h driving days already used this week, max 2 (default 0). A 10 h day is planned only when it lets the trip end without another daily rest",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reduced_rests_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: reduced 9 h daily rests used since the last weekly rest, max 3 (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "allow_reduced",
+                        "in": "query",
+                        "required": false,
+                        "description": "eu561: 1 = may use a 9 h reduced daily rest when it lets the trip end next day (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "places_before_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "With stop_places=1: minutes of driving before each break or rest in which to look for places, 0–120 (default 45)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "places_after_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "With stop_places=1: minutes of driving after each break or rest in which to look for places, 0–120 (default 15)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "places_radius_km",
+                        "in": "query",
+                        "required": false,
+                        "description": "With stop_places=1: max distance off the route for break and meal places, 0.5–25 km (default 5; above 25 it is clamped and warning radius_clamped is returned)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rest_radius_km",
+                        "in": "query",
+                        "required": false,
+                        "description": "With stop_places=1: max distance off the route for overnight and weekly-rest places, 0.5–25 km (default 5; above 25 it is clamped with radius_clamped)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "geometry",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 = include the full route geometry (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "alternatives",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) = include nearby alternative crossings with their queues",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "preference",
+                        "in": "query",
+                        "required": false,
+                        "description": "recommended (default), fastest or shortest",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language code for checkpoint names (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "route": {
+                                                            "description": "The drive itself: distance_km, drive_seconds, vehicle, toll_distance_km."
+                                                        },
+                                                        "borders": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "ppid": {
+                                                                        "description": "A crossing on the route, with name, from, to and crossing_type."
+                                                                    },
+                                                                    "wait": {
+                                                                        "description": "Its live or arrival-time-forecast wait, with wait_basis — vehicle_lane when your vehicle class has its own measured queue, car_lane when the car queue is the best available signal."
+                                                                    },
+                                                                    "registration_required": {
+                                                                        "description": "true on a Ukraine-exit truck lane with an electronic queue (eCherha): register before arriving."
+                                                                    },
+                                                                    "registration_wait_minutes": {
+                                                                        "description": "eCherha published wait in minutes for that lane (fresh data only, never capped), else null. With rest_rules=eu561 (default from v3) it is used as the border wait (wait.source echerha_registration) and as a rest; with legacy it is reported only. Warning echerha_registration when above 0."
+                                                                    },
+                                                                    "registration_wait_source": {
+                                                                        "description": "echerha when registration_wait_minutes is set, else null."
+                                                                    },
+                                                                    "registration_wait_at": {
+                                                                        "description": "ISO 8601 UTC time of the eCherha reading."
+                                                                    },
+                                                                    "registration_note": {
+                                                                        "description": "Localized (lang) note about registering on eCherha; registration_url is https://echerha.gov.ua. Both only on registration_required crossings."
+                                                                    },
+                                                                    "at_km": {
+                                                                        "description": "Where it falls on the route, with at_drive_seconds and distance_from_route_km."
+                                                                    },
+                                                                    "alternatives": {
+                                                                        "type": "array",
+                                                                        "description": "Other crossings worth switching to: ppid, name, wait_minutes, queue_cars, detour_km."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "stops": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "description": "break, meal, fuel, overnight, weekly_rest (45 h, eu561), border_wait or ban_wait, with reason, at_km, at_drive_s, minutes, starts_at and ends_at."
+                                                                    },
+                                                                    "counts_as": {
+                                                                        "description": "On a border_wait or ban_wait stop: what the wait satisfies — none, break, meal, overnight or weekly_rest — so it is not planned twice."
+                                                                    },
+                                                                    "ban": {
+                                                                        "description": "On a ban_wait stop: the driving ban being waited out — name, country, from, until."
+                                                                    },
+                                                                    "places": {
+                                                                        "type": "array",
+                                                                        "description": "With stop_places=1, on break, meal, overnight and weekly_rest stops: candidate parkings inside the pause window, best first — name, type (truck_stop, autohof, rest_area, parking), country, lat, lon, at_km, at_drive_s, offset_min (minutes from the planned stop, negative = before it), off_route_km, detour_km (same value), exceeds_4h30 (continuous driving since the last break would pass 4 h 30), type_rank (1 truck_stop … 4 parking). Tune with places_before_min, places_after_min, places_radius_km, rest_radius_km."
+                                                                    },
+                                                                    "in_vehicle_allowed": {
+                                                                        "description": "v3, on daily and weekly rest stops: false for a regular weekly rest (45 h or more) and for any weekly rest of more than 45 h; true for a reduced weekly rest (24 h to less than 45 h) and for daily rests. accommodation_required has the opposite value. rule = EU 561/2006 Art. 8(8) as amended by 2020/1054."
+                                                                    },
+                                                                    "accommodation": {
+                                                                        "type": "array",
+                                                                        "description": "v3, on weekly rest stops: parkings with rooms on site near the stop (route-plan: the driving window of places[]; truck-route: 45 min of driving before to 15 min after) — name, type, country, lat, lon, at_km, offset_min, off_route_km, rooms_on_site. Information only: the stop and its truck parking do not change."
+                                                                    },
+                                                                    "place": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "has_accommodation": {
+                                                                                "description": "v3, on weekly rest stops: true when this parking (in route-plan also each places[] row) has rooms on site, i.e. a site with rooms within 300 m. nearest_accommodation_km = distance in km to the nearest accommodation[] site, or null."
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "warning": {
+                                                                        "description": "v3: no_accommodation_found when accommodation_required is true and accommodation[] is empty. Information only; the stop stays in the plan."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "summary": {
+                                                            "description": "The timeline totals: drive_seconds, stop_seconds, border_wait_seconds, total_seconds, arrival_at, stop_count, border_count and borders_absorbed_breaks — long waits that satisfied a due break instead of adding to it."
+                                                        },
+                                                        "model": {
+                                                            "description": "Rules the plan was built on: vehicle, basis (driving-hygiene or EU 561/2006), break_after_drive_min, meal_after_drive_min, fuel_every_km."
+                                                        },
+                                                        "warnings": {
+                                                            "type": "array",
+                                                            "description": "Things to tell the driver: code, ppid, name, status, message, suggested_alternative — e.g. checkpoint_closed, wait_capped (a queue over 48 h is planned at 48 h; the eCherha wait is not capped), radius_clamped (places_radius_km or rest_radius_km above 25 km; with param, requested, used), echerha_registration (registration needed, with registration_wait_minutes), echerha_wait_unverified (eCherha wait missing or older than 3 h; check https://echerha.gov.ua)."
+                                                        }
+                                                    }
+                                                },
+                                                "api_version": {
+                                                    "description": "v2 is additive only: the places[], ban_wait, weekly_rest, counts_as, registration_* and driver-state parameters above are opt-in or extra fields; rest_rules defaults to legacy and place names use the original filter. v3 (/api/v3/data/route-plan) changes defaults: rest_rules=eu561, strict place names (real parkings and rest areas only), the eCherha published wait (uncapped) used as the border wait, and a border wait counts as the break or rest that was due. Pass rest_rules=legacy to keep the old model on v3."
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
