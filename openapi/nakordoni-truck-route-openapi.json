@@ -1,0 +1,1592 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Nakordoni Developer API — Truck Route API",
+        "version": "2026-12-01",
+        "summary": "REST + JSON over HTTPS. One base URL, one key, predictable envelopes.",
+        "description": "Generated from the Nakordoni Developer API endpoint registry (the same source as https://nakordoni.eu/api/v1/docs.md). Path-versioned per endpoint: /api/v1/… is stable; /api/v2/… and newer serve the newer behaviour only for the endpoints listed. Free key: https://nakordoni.eu/en/developers/signup",
+        "termsOfService": "https://nakordoni.eu/en/p/developer_api_terms",
+        "contact": {
+            "name": "Nakordoni Developer Portal",
+            "url": "https://nakordoni.eu/en/developers"
+        },
+        "license": {
+            "name": "Nakordoni Developer API Terms",
+            "url": "https://nakordoni.eu/en/p/developer_api_terms"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://nakordoni.eu/en/developers/docs/truck-route"
+    },
+    "servers": [
+        {
+            "url": "https://nakordoni.eu",
+            "description": "Production"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        },
+        {
+            "apiKeyHeader": []
+        },
+        {
+            "apiKeyQuery": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "truck-route",
+            "description": "Truck Route API",
+            "externalDocs": {
+                "url": "https://nakordoni.eu/en/developers/docs/truck-route"
+            }
+        }
+    ],
+    "paths": {
+        "/api/v2/data/truck-route": {
+            "get": {
+                "tags": [
+                    "truck-route"
+                ],
+                "summary": "Truck Route API",
+                "description": "Truck routing API with fuel stations and truck parking along the route, plus weigh stations and a driver rest plan. Send origin, destination and your vehicle (height, weight, length, width, axle load, hazmat) and get an HGV-legal route with the restrictions and dated truck driving bans it meets, the border crossings on it with their live wait, priced fuel stations, truck parkings (secure flag, capacity, amenities) and weighbridges within a corridor of the line. With include=rest the EU 561/2006 rules are applied to your driver state: 45-minute breaks at most 4 h 30 apart, daily rests before the 9 h / 10 h limit, each placed at a real parking before the limit is reached, weekend and holiday bans waited out, border waits on the timeline, single or double crew — and the ETA includes all of it. The rest plan is a planning aid, not a tachograph record. include=fuel_plan plans where to refuel and how many litres for your tank.\n\nExample: `/api/v2/data/truck-route?from=52.2297,21.0122&to=52.52,13.405&weight=40&height=4&axles=5&emission_class=euro6&crew=1`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/truck-route",
+                "operationId": "truckRouteV2",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin as lat,lon (required unless from_city is given), e.g. 52.2297,21.0122",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination as lat,lon (required unless to_city is given)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_city",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin city name instead of coordinates (add from_country for accuracy)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_country",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 3166-1 alpha-2 country of from_city, e.g. PL",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to_city",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination city name instead of coordinates",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to_country",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 3166-1 alpha-2 country of to_city",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "via",
+                        "in": "query",
+                        "required": false,
+                        "description": "Up to 5 waypoints as lat,lon|lat,lon",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "vehicle_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "truck (default). Deprecated value: motorhome, still accepted for existing integrations; new integrations use the Motorhome Route API (GET /api/v2/data/motorhome-route).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "truck",
+                                "motorhome"
+                            ],
+                            "default": "truck"
+                        }
+                    },
+                    {
+                        "name": "height",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle height in metres (1.0–5.0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "weight",
+                        "in": "query",
+                        "required": false,
+                        "description": "Gross vehicle weight in tonnes (1–60); drives weight-limited restrictions and bans",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "length",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle length in metres (2–30)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "width",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle width in metres (1.0–3.5)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "axle_load",
+                        "in": "query",
+                        "required": false,
+                        "description": "Axle load in tonnes (1–20)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "axles",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of axles, tractor plus trailer (2–12); used for routing and for toll classes (default for tolls: 5 from 18 t, 3 from 12 t, else 2)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "trailers",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of trailers (0–3); reported back, no routing effect yet",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "hazmat",
+                        "in": "query",
+                        "required": false,
+                        "description": "Dangerous goods: 0 (default), 1 = ADR load with class not given, or a comma list of ADR classes 1–9 and/or explosive, gas, flammable, flammable_solid, oxidizing, poison, radioactive, corrosive, harmful_to_water",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "adr_tunnel",
+                        "in": "query",
+                        "required": false,
+                        "description": "ADR tunnel restriction code of the load: B, C, D or E. Tunnels whose category forbids it are avoided (implies hazmat)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "avoid",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma list of tolls, ferries, motorways, borders, tunnels, unpaved, low_emission_zones",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "emission_class",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle emission class euro0 … euro6; used for low-emission-zone checks and toll notes (tolls are priced at Euro VI rates)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "alternatives",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of alternative routes, 0–2 (default 0; routes without via points only)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "geometry",
+                        "in": "query",
+                        "required": false,
+                        "description": "polyline5 (default), polyline6 or geojson",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "arrive_at",
+                        "in": "query",
+                        "required": false,
+                        "description": "Wanted arrival as RFC 3339; the departure is planned backwards including breaks and rests (instead of depart_at)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "route_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "fastest (default) or eco",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma list of fuel, parking, weigh, rest (default: all four); add fuel_plan (never in the default, needs tank_l) for refuelling stops",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "corridor_km",
+                        "in": "query",
+                        "required": false,
+                        "description": "Max distance from the route for fuel, parking and weigh stations, 0.2–5 km (default 2)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fuel",
+                        "in": "query",
+                        "required": false,
+                        "description": "Fuel grades to price, comma list (default diesel)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "tank_l",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: usable tank size in litres, 20–1500 (required with fuel_plan)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "consumption_l100",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: consumption in litres per 100 km, 3–60 (default 30)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start_fuel_pct",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: tank level at departure in %, 5–100 (default 100)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reserve_pct",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: the plan never lets the tank drop below this %, 5–50 (default 15). The grade planned is the first one in fuel",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rest_every_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "break_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "day_drive_max_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_start_after",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_end_not_before",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "goods_or_towing",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "depart_at",
+                        "in": "query",
+                        "required": false,
+                        "description": "Departure as ISO 8601 with time zone, up to 14 days ahead (default: now)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "aliases",
+                        "in": "query",
+                        "required": false,
+                        "description": "Accepted for easy switching: depart → depart_at, departAt, arriveAt, vehicleHeight, vehicleWidth, vehicleLength, vehicleWeight (kg or t), vehicleAxleWeight / axleWeight → axle_load, vehicleNumberOfAxles / axleCount → axles, vehicleTrailers → trailers, vehicleAdrTunnelRestrictionCode → adr_tunnel, vehicleEmissionClass → emission_class, maxAlternatives → alternatives, waypoints → via",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "crew",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) or 2 drivers — double crew uses the 30-hour daily rest window and 9 h rests",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "traffic",
+                        "in": "query",
+                        "required": false,
+                        "description": "forecast (default), live or off. forecast = learned recurring congestion + live traffic near the departure + roadworks, closures and weather at the passing time; live = current traffic without the learned pattern; off = no traffic layer (free-flow drive time)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_since_break_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven since the last 45-minute break (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_today_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven since the last daily rest (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_week_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven this calendar week (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_last_week_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven last week, for the 90 h fortnight limit (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reduced_daily_rests_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "Reduced (9 h) daily rests already taken since the last weekly rest, 0–3 (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "extended_days_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "10-hour driving days already used this week, 0–2 (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "last_weekly_rest_end",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 8601 end of the last weekly rest (default: assumed just before departure)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reduced_weekly_ok",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 = a reduced (24 h) weekly rest may be planned (default 0 = regular 45 h)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language code for names and messages (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "route": {
+                                                            "description": "distance_m, duration_s (pure driving), geometry (format in geometry_format), bbox, countries (ISO codes in order), departure_at, toll_distance_m, fuel_l, ascent_m, descent_m, legal, avoid; with arrive_at also arrive_at_requested.",
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "country_split": {
+                                                                    "type": "array",
+                                                                    "description": "Per country in route order: country, km, duration_min."
+                                                                },
+                                                                "adr": {
+                                                                    "description": "Only with adr_tunnel: tunnel_code, tunnels_avoided[] and tunnels_on_route[] (name, category, lat, lon)."
+                                                                },
+                                                                "low_emission_zones_avoided": {
+                                                                    "type": "array",
+                                                                    "description": "Only with avoid=low_emission_zones: zones the route was moved out of (name, country); low_emission_zones_on_route[] lists any that could not be avoided."
+                                                                },
+                                                                "restriction_hits": {
+                                                                    "type": "array",
+                                                                    "description": "Restrictions for this vehicle still on the line: kind, name, country, at_km. A zone that holds one of your via points is entered only on the legs into and out of that via: it is listed with exempt=true and reason=via_inside_zone and does not make route.legal false."
+                                                                },
+                                                                "truck_bans": {
+                                                                    "type": "array",
+                                                                    "description": "Dated truck driving bans on the route: name, kind, country, details, min_weight_t, window_from, window_to, eta_at_ban (on the traffic forecast timeline), eta_at_ban_free (free-flow timeline), km_from_start, applies, active, avoided."
+                                                                },
+                                                                "border_crossings": {
+                                                                    "type": "array",
+                                                                    "description": "Crossings on the route: name, ppid, from_country, to_country, lat, lon, km_from_start, status; wait_min = time on the exit side + the entry side at the planned arrival (wait_at), null when neither side is measured (wait_minutes = same value, legacy name); wait_sides[] (side country, role exit|entry, ppid, min, basis live|forecast, note when not measured); wait_notes[]; wait_capped (a side over 48 h is planned at 48 h); registration_required = an electronic-queue lane: register before arriving. v2: the time to get a slot is not included in the wait. v3: Ukraine-exit truck lanes use the eCherha published wait as wait_min (fresh data only, never capped; entry side included; stale = wait_min null + warning echerha_wait_unverified) and add registration_wait_minutes, registration_wait_source (echerha), registration_wait_at, registration_note (localized) and registration_url."
+                                                                },
+                                                                "warnings": {
+                                                                    "type": "array",
+                                                                    "description": "code and message, e.g. ban_avoidance_skipped, restrictions_on_route, adr_tunnel_on_route, adr_tunnel_not_checked, low_emission_zone_on_route, closure_on_route (a full motorway closure overlaps the passing time), tolls_not_fully_avoided, arrive_at_not_reachable."
+                                                                },
+                                                                "closures_on_route": {
+                                                                    "type": "array",
+                                                                    "description": "German motorways: closures, roadworks and traffic warnings within 150 m of the line whose time window overlaps the moment the truck passes: type (closure, roadwork, warning), road, title, km_from_start, eta, from, to, full_closure, lorry_specific (text names lorries or a weight limit), lat, lon. The route is not changed around them."
+                                                                }
+                                                            }
+                                                        },
+                                                        "tolls": {
+                                                            "description": "Estimated truck tolls: currency (EUR), total_eur, complete, by_country[] (country, km_toll, cost_eur, basis), objects[] (priced tunnels and bridges: name, type, country, lat, lon, cost_eur, basis), estimate, coverage_note. A country we cannot price has cost_eur null and is named in coverage_note."
+                                                        },
+                                                        "vehicle": {
+                                                            "description": "The vehicle as understood: height_m, weight_t, length_m, width_m, axle_load_t, hazmat, axles, trailers, adr_classes, adr_tunnel, emission_class, type (truck)."
+                                                        },
+                                                        "alternatives": {
+                                                            "type": "array",
+                                                            "description": "Only with alternatives: distance_m, duration_s, forecast_duration_s (with traffic), tolls (currency, total_eur, complete, by_country) and geometry for each alternative route. Alternatives are planned without time-dependent restrictions and are not ban-checked; the main route is. Empty when no reasonable alternative exists."
+                                                        },
+                                                        "traffic_forecast": {
+                                                            "description": "Unless traffic=off: model, mode, duration_base, duration_s_free, duration_s_forecast, delay_s (recurring, live, roadworks, weather, total), hotspots[] (km_from_start, km_to, eta, delay_s, reason recurring|live|roadworks|lane_closure|closure|weather, label, road, confidence low|medium|high, dow_hour, delay_by_reason, country; jam_frequency and road_condition where known), weather_on_route[], closures_avoided[], recommended_alternative (a forecast-faster alternative is only recommended — the primary route is never swapped), coverage (how much data backed the plan, with a note), calc_ms. The forecast timeline drives the ETA, rest plan, ban timing and border-wait timing. A planning estimate; data collection started in September 2026."
+                                                        },
+                                                        "rest_plan": {
+                                                            "type": "array",
+                                                            "description": "EU 561/2006 stops in order: type (break, daily_rest, weekly_rest), start_at, end_at, duration_min, km_from_start, parking (a parkings[] row or null), reason, overlaps_ban, counts_as.",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "in_vehicle_allowed": {
+                                                                        "description": "v3, on daily and weekly rest stops: false for a regular weekly rest (45 h or more) and for any weekly rest of more than 45 h; true for a reduced weekly rest (24 h to less than 45 h) and for daily rests. accommodation_required has the opposite value. rule = EU 561/2006 Art. 8(8) as amended by 2020/1054."
+                                                                    },
+                                                                    "accommodation": {
+                                                                        "type": "array",
+                                                                        "description": "v3, on weekly rest stops: parkings with rooms on site near the stop (route-plan: the driving window of places[]; truck-route: 45 min of driving before to 15 min after) — name, type, country, lat, lon, at_km, offset_min, off_route_km, rooms_on_site. Information only: the stop and its truck parking do not change."
+                                                                    },
+                                                                    "parking": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "has_accommodation": {
+                                                                                "description": "v3, on weekly rest stops: true when this parking (in route-plan also each places[] row) has rooms on site, i.e. a site with rooms within 300 m. nearest_accommodation_km = distance in km to the nearest accommodation[] site, or null."
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "warning": {
+                                                                        "description": "v3: no_accommodation_found when accommodation_required is true and accommodation[] is empty. Information only; the stop stays in the plan."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "fuel_plan": {
+                                                            "description": "Only with include=fuel_plan: grade, tank_l, consumption_l100, start_fuel_pct, reserve_pct, stops[] (km_from_start, station = a fuel_stations[] row, litres, est_price_per_l, est_cost and currency in the station currency, est_cost_eur, price_updated_at, fuel_left_on_arrival_pct, below_reserve when no station was in range), total_litres, total_est_cost (EUR, priced stops only), total_currency, fuel_left_at_destination_pct, warnings[] (code, km_from_start, message: fuel_gap, no_station_to_destination, price_unknown). Each stop is the cheapest station per litre within range that keeps the reserve; it buys enough to reach a cheaper station further on, or the destination, else a full tank. stops is empty when the tank covers the trip."
+                                                        },
+                                                        "rest_warnings[] / data": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "route": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "warnings[] (v3)": {
+                                                                            "description": "echerha_registration (registration needed, with registration_wait_minutes) and echerha_wait_unverified (eCherha wait missing or older than 3 h)."
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "waits": {
+                                                            "type": "array",
+                                                            "description": "Forced waits on the timeline: ban_wait (a driving ban) and border_wait, same shape as rest_plan."
+                                                        },
+                                                        "eta": {
+                                                            "description": "Arrival time including driving, breaks, rests, ban waits and border waits; with driving_time_min, total_time_min and crew."
+                                                        },
+                                                        "weekly_rest_check": {
+                                                            "description": "next_weekly_rest_due_by, weekly_rest_on_trip, driven_week_min_at_arrival, driven_fortnight_min_at_arrival, weekly and fortnight limits, reduced rests and 10 h days used at arrival."
+                                                        },
+                                                        "assumptions": {
+                                                            "type": "array",
+                                                            "description": "Defaults applied to driver state you did not send, and country rules not planned for."
+                                                        },
+                                                        "rest_warnings": {
+                                                            "type": "array",
+                                                            "description": "code, km_from_start, message — e.g. no_parking_in_window when a stop had to be placed at the legal limit."
+                                                        },
+                                                        "fuel_stations": {
+                                                            "type": "array",
+                                                            "description": "name, brand, lat, lon, country, km_from_start, distance_from_route_km, detour_km, prices[] (fuel_type, price, currency, stale), price_updated_at. A fuel price last confirmed more than 90 days ago is not returned (the same rule as the fuel products; see Price age on the fuel-stations page)."
+                                                        },
+                                                        "parkings": {
+                                                            "type": "array",
+                                                            "description": "name, type (parking, rest_area, truck_stop, autohof), lat, lon, country, km_from_start, distance_from_route_km, detour_km, capacity, capacity_trucks (official truck spaces where known, e.g. German motorway rest areas), secure, amenities[], opening_hours."
+                                                        },
+                                                        "weigh_stations": {
+                                                            "type": "array",
+                                                            "description": "name, lat, lon, country, km_from_start, distance_from_route_km, detour_km, type and side (null when not known)."
+                                                        },
+                                                        "coverage": {
+                                                            "description": "corridor_km, countries_on_route, fuel_grades, fuel countries with sparse or no price data, truncated lists, measured_at."
+                                                        },
+                                                        "resolved_locations": {
+                                                            "description": "Only with from_city/to_city: query, lat, lon, label of the geocoded point."
+                                                        },
+                                                        "disclaimer": {
+                                                            "description": "The rest plan is a planning aid, not a tachograph record or legal advice."
+                                                        },
+                                                        "attribution": {
+                                                            "description": "List of credits to display: always \"Data by nakordoni.eu\"; plus \"Weigh stations: © OpenStreetMap contributors (ODbL)\" whenever weigh_stations is non-empty."
+                                                        }
+                                                    }
+                                                },
+                                                "api_version": {
+                                                    "description": "v2 is unchanged. v3 (/api/v3/data/truck-route) adds the eCherha border wait and registration_* fields above, and the rest planner treats a border wait as time spent at the border: a long queue counts as the break, daily rest or weekly rest that was due (counts_as on the waits[] row) instead of being added on top."
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        },
+        "/api/v3/data/truck-route": {
+            "get": {
+                "tags": [
+                    "truck-route"
+                ],
+                "summary": "Truck Route API",
+                "description": "Truck routing API with fuel stations and truck parking along the route, plus weigh stations and a driver rest plan. Send origin, destination and your vehicle (height, weight, length, width, axle load, hazmat) and get an HGV-legal route with the restrictions and dated truck driving bans it meets, the border crossings on it with their live wait, priced fuel stations, truck parkings (secure flag, capacity, amenities) and weighbridges within a corridor of the line. With include=rest the EU 561/2006 rules are applied to your driver state: 45-minute breaks at most 4 h 30 apart, daily rests before the 9 h / 10 h limit, each placed at a real parking before the limit is reached, weekend and holiday bans waited out, border waits on the timeline, single or double crew — and the ETA includes all of it. The rest plan is a planning aid, not a tachograph record. include=fuel_plan plans where to refuel and how many litres for your tank.\n\nExample: `/api/v3/data/truck-route?from=52.2297,21.0122&to=52.52,13.405&weight=40&height=4&axles=5&emission_class=euro6&crew=1`\n\nHuman docs: https://nakordoni.eu/en/developers/docs/truck-route",
+                "operationId": "truckRouteV3",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin as lat,lon (required unless from_city is given), e.g. 52.2297,21.0122",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination as lat,lon (required unless to_city is given)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_city",
+                        "in": "query",
+                        "required": false,
+                        "description": "Origin city name instead of coordinates (add from_country for accuracy)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_country",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 3166-1 alpha-2 country of from_city, e.g. PL",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to_city",
+                        "in": "query",
+                        "required": false,
+                        "description": "Destination city name instead of coordinates",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to_country",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 3166-1 alpha-2 country of to_city",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "via",
+                        "in": "query",
+                        "required": false,
+                        "description": "Up to 5 waypoints as lat,lon|lat,lon",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "vehicle_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "truck (default). Deprecated value: motorhome, still accepted for existing integrations; new integrations use the Motorhome Route API (GET /api/v2/data/motorhome-route).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "truck",
+                                "motorhome"
+                            ],
+                            "default": "truck"
+                        }
+                    },
+                    {
+                        "name": "height",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle height in metres (1.0–5.0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "weight",
+                        "in": "query",
+                        "required": false,
+                        "description": "Gross vehicle weight in tonnes (1–60); drives weight-limited restrictions and bans",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "length",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle length in metres (2–30)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "width",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle width in metres (1.0–3.5)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "axle_load",
+                        "in": "query",
+                        "required": false,
+                        "description": "Axle load in tonnes (1–20)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "axles",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of axles, tractor plus trailer (2–12); used for routing and for toll classes (default for tolls: 5 from 18 t, 3 from 12 t, else 2)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "trailers",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of trailers (0–3); reported back, no routing effect yet",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "hazmat",
+                        "in": "query",
+                        "required": false,
+                        "description": "Dangerous goods: 0 (default), 1 = ADR load with class not given, or a comma list of ADR classes 1–9 and/or explosive, gas, flammable, flammable_solid, oxidizing, poison, radioactive, corrosive, harmful_to_water",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "adr_tunnel",
+                        "in": "query",
+                        "required": false,
+                        "description": "ADR tunnel restriction code of the load: B, C, D or E. Tunnels whose category forbids it are avoided (implies hazmat)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "avoid",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma list of tolls, ferries, motorways, borders, tunnels, unpaved, low_emission_zones",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "emission_class",
+                        "in": "query",
+                        "required": false,
+                        "description": "Vehicle emission class euro0 … euro6; used for low-emission-zone checks and toll notes (tolls are priced at Euro VI rates)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "alternatives",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of alternative routes, 0–2 (default 0; routes without via points only)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "geometry",
+                        "in": "query",
+                        "required": false,
+                        "description": "polyline5 (default), polyline6 or geojson",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "arrive_at",
+                        "in": "query",
+                        "required": false,
+                        "description": "Wanted arrival as RFC 3339; the departure is planned backwards including breaks and rests (instead of depart_at)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "route_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "fastest (default) or eco",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma list of fuel, parking, weigh, rest (default: all four); add fuel_plan (never in the default, needs tank_l) for refuelling stops",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "corridor_km",
+                        "in": "query",
+                        "required": false,
+                        "description": "Max distance from the route for fuel, parking and weigh stations, 0.2–5 km (default 2)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fuel",
+                        "in": "query",
+                        "required": false,
+                        "description": "Fuel grades to price, comma list (default diesel)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "tank_l",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: usable tank size in litres, 20–1500 (required with fuel_plan)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "consumption_l100",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: consumption in litres per 100 km, 3–60 (default 30)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start_fuel_pct",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: tank level at departure in %, 5–100 (default 100)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reserve_pct",
+                        "in": "query",
+                        "required": false,
+                        "description": "include=fuel_plan: the plan never lets the tank drop below this %, 5–50 (default 15). The grade planned is the first one in fuel",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rest_every_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "break_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "day_drive_max_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_start_after",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "night_end_not_before",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "goods_or_towing",
+                        "in": "query",
+                        "required": false,
+                        "description": "Deprecated: only with vehicle_type=motorhome and include=rest (legacy). Documented in the Motorhome Route API (motorhome-route).",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "deprecated": true
+                    },
+                    {
+                        "name": "depart_at",
+                        "in": "query",
+                        "required": false,
+                        "description": "Departure as ISO 8601 with time zone, up to 14 days ahead (default: now)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "aliases",
+                        "in": "query",
+                        "required": false,
+                        "description": "Accepted for easy switching: depart → depart_at, departAt, arriveAt, vehicleHeight, vehicleWidth, vehicleLength, vehicleWeight (kg or t), vehicleAxleWeight / axleWeight → axle_load, vehicleNumberOfAxles / axleCount → axles, vehicleTrailers → trailers, vehicleAdrTunnelRestrictionCode → adr_tunnel, vehicleEmissionClass → emission_class, maxAlternatives → alternatives, waypoints → via",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "crew",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 (default) or 2 drivers — double crew uses the 30-hour daily rest window and 9 h rests",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "traffic",
+                        "in": "query",
+                        "required": false,
+                        "description": "forecast (default), live or off. forecast = learned recurring congestion + live traffic near the departure + roadworks, closures and weather at the passing time; live = current traffic without the learned pattern; off = no traffic layer (free-flow drive time)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_since_break_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven since the last 45-minute break (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_today_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven since the last daily rest (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_week_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven this calendar week (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "driven_last_week_min",
+                        "in": "query",
+                        "required": false,
+                        "description": "Driver state: minutes driven last week, for the 90 h fortnight limit (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reduced_daily_rests_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "Reduced (9 h) daily rests already taken since the last weekly rest, 0–3 (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "extended_days_used",
+                        "in": "query",
+                        "required": false,
+                        "description": "10-hour driving days already used this week, 0–2 (default 0)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "last_weekly_rest_end",
+                        "in": "query",
+                        "required": false,
+                        "description": "ISO 8601 end of the last weekly rest (default: assumed just before departure)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reduced_weekly_ok",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 = a reduced (24 h) weekly rest may be planned (default 0 = regular 45 h)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "description": "Language code for names and messages (default en)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response (shared envelope; `data` as documented).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "route": {
+                                                            "description": "distance_m, duration_s (pure driving), geometry (format in geometry_format), bbox, countries (ISO codes in order), departure_at, toll_distance_m, fuel_l, ascent_m, descent_m, legal, avoid; with arrive_at also arrive_at_requested.",
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "country_split": {
+                                                                    "type": "array",
+                                                                    "description": "Per country in route order: country, km, duration_min."
+                                                                },
+                                                                "adr": {
+                                                                    "description": "Only with adr_tunnel: tunnel_code, tunnels_avoided[] and tunnels_on_route[] (name, category, lat, lon)."
+                                                                },
+                                                                "low_emission_zones_avoided": {
+                                                                    "type": "array",
+                                                                    "description": "Only with avoid=low_emission_zones: zones the route was moved out of (name, country); low_emission_zones_on_route[] lists any that could not be avoided."
+                                                                },
+                                                                "restriction_hits": {
+                                                                    "type": "array",
+                                                                    "description": "Restrictions for this vehicle still on the line: kind, name, country, at_km. A zone that holds one of your via points is entered only on the legs into and out of that via: it is listed with exempt=true and reason=via_inside_zone and does not make route.legal false."
+                                                                },
+                                                                "truck_bans": {
+                                                                    "type": "array",
+                                                                    "description": "Dated truck driving bans on the route: name, kind, country, details, min_weight_t, window_from, window_to, eta_at_ban (on the traffic forecast timeline), eta_at_ban_free (free-flow timeline), km_from_start, applies, active, avoided."
+                                                                },
+                                                                "border_crossings": {
+                                                                    "type": "array",
+                                                                    "description": "Crossings on the route: name, ppid, from_country, to_country, lat, lon, km_from_start, status; wait_min = time on the exit side + the entry side at the planned arrival (wait_at), null when neither side is measured (wait_minutes = same value, legacy name); wait_sides[] (side country, role exit|entry, ppid, min, basis live|forecast, note when not measured); wait_notes[]; wait_capped (a side over 48 h is planned at 48 h); registration_required = an electronic-queue lane: register before arriving. v2: the time to get a slot is not included in the wait. v3: Ukraine-exit truck lanes use the eCherha published wait as wait_min (fresh data only, never capped; entry side included; stale = wait_min null + warning echerha_wait_unverified) and add registration_wait_minutes, registration_wait_source (echerha), registration_wait_at, registration_note (localized) and registration_url."
+                                                                },
+                                                                "warnings": {
+                                                                    "type": "array",
+                                                                    "description": "code and message, e.g. ban_avoidance_skipped, restrictions_on_route, adr_tunnel_on_route, adr_tunnel_not_checked, low_emission_zone_on_route, closure_on_route (a full motorway closure overlaps the passing time), tolls_not_fully_avoided, arrive_at_not_reachable."
+                                                                },
+                                                                "closures_on_route": {
+                                                                    "type": "array",
+                                                                    "description": "German motorways: closures, roadworks and traffic warnings within 150 m of the line whose time window overlaps the moment the truck passes: type (closure, roadwork, warning), road, title, km_from_start, eta, from, to, full_closure, lorry_specific (text names lorries or a weight limit), lat, lon. The route is not changed around them."
+                                                                }
+                                                            }
+                                                        },
+                                                        "tolls": {
+                                                            "description": "Estimated truck tolls: currency (EUR), total_eur, complete, by_country[] (country, km_toll, cost_eur, basis), objects[] (priced tunnels and bridges: name, type, country, lat, lon, cost_eur, basis), estimate, coverage_note. A country we cannot price has cost_eur null and is named in coverage_note."
+                                                        },
+                                                        "vehicle": {
+                                                            "description": "The vehicle as understood: height_m, weight_t, length_m, width_m, axle_load_t, hazmat, axles, trailers, adr_classes, adr_tunnel, emission_class, type (truck)."
+                                                        },
+                                                        "alternatives": {
+                                                            "type": "array",
+                                                            "description": "Only with alternatives: distance_m, duration_s, forecast_duration_s (with traffic), tolls (currency, total_eur, complete, by_country) and geometry for each alternative route. Alternatives are planned without time-dependent restrictions and are not ban-checked; the main route is. Empty when no reasonable alternative exists."
+                                                        },
+                                                        "traffic_forecast": {
+                                                            "description": "Unless traffic=off: model, mode, duration_base, duration_s_free, duration_s_forecast, delay_s (recurring, live, roadworks, weather, total), hotspots[] (km_from_start, km_to, eta, delay_s, reason recurring|live|roadworks|lane_closure|closure|weather, label, road, confidence low|medium|high, dow_hour, delay_by_reason, country; jam_frequency and road_condition where known), weather_on_route[], closures_avoided[], recommended_alternative (a forecast-faster alternative is only recommended — the primary route is never swapped), coverage (how much data backed the plan, with a note), calc_ms. The forecast timeline drives the ETA, rest plan, ban timing and border-wait timing. A planning estimate; data collection started in September 2026."
+                                                        },
+                                                        "rest_plan": {
+                                                            "type": "array",
+                                                            "description": "EU 561/2006 stops in order: type (break, daily_rest, weekly_rest), start_at, end_at, duration_min, km_from_start, parking (a parkings[] row or null), reason, overlaps_ban, counts_as.",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "in_vehicle_allowed": {
+                                                                        "description": "v3, on daily and weekly rest stops: false for a regular weekly rest (45 h or more) and for any weekly rest of more than 45 h; true for a reduced weekly rest (24 h to less than 45 h) and for daily rests. accommodation_required has the opposite value. rule = EU 561/2006 Art. 8(8) as amended by 2020/1054."
+                                                                    },
+                                                                    "accommodation": {
+                                                                        "type": "array",
+                                                                        "description": "v3, on weekly rest stops: parkings with rooms on site near the stop (route-plan: the driving window of places[]; truck-route: 45 min of driving before to 15 min after) — name, type, country, lat, lon, at_km, offset_min, off_route_km, rooms_on_site. Information only: the stop and its truck parking do not change."
+                                                                    },
+                                                                    "parking": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "has_accommodation": {
+                                                                                "description": "v3, on weekly rest stops: true when this parking (in route-plan also each places[] row) has rooms on site, i.e. a site with rooms within 300 m. nearest_accommodation_km = distance in km to the nearest accommodation[] site, or null."
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "warning": {
+                                                                        "description": "v3: no_accommodation_found when accommodation_required is true and accommodation[] is empty. Information only; the stop stays in the plan."
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "fuel_plan": {
+                                                            "description": "Only with include=fuel_plan: grade, tank_l, consumption_l100, start_fuel_pct, reserve_pct, stops[] (km_from_start, station = a fuel_stations[] row, litres, est_price_per_l, est_cost and currency in the station currency, est_cost_eur, price_updated_at, fuel_left_on_arrival_pct, below_reserve when no station was in range), total_litres, total_est_cost (EUR, priced stops only), total_currency, fuel_left_at_destination_pct, warnings[] (code, km_from_start, message: fuel_gap, no_station_to_destination, price_unknown). Each stop is the cheapest station per litre within range that keeps the reserve; it buys enough to reach a cheaper station further on, or the destination, else a full tank. stops is empty when the tank covers the trip."
+                                                        },
+                                                        "rest_warnings[] / data": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "route": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "warnings[] (v3)": {
+                                                                            "description": "echerha_registration (registration needed, with registration_wait_minutes) and echerha_wait_unverified (eCherha wait missing or older than 3 h)."
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "waits": {
+                                                            "type": "array",
+                                                            "description": "Forced waits on the timeline: ban_wait (a driving ban) and border_wait, same shape as rest_plan."
+                                                        },
+                                                        "eta": {
+                                                            "description": "Arrival time including driving, breaks, rests, ban waits and border waits; with driving_time_min, total_time_min and crew."
+                                                        },
+                                                        "weekly_rest_check": {
+                                                            "description": "next_weekly_rest_due_by, weekly_rest_on_trip, driven_week_min_at_arrival, driven_fortnight_min_at_arrival, weekly and fortnight limits, reduced rests and 10 h days used at arrival."
+                                                        },
+                                                        "assumptions": {
+                                                            "type": "array",
+                                                            "description": "Defaults applied to driver state you did not send, and country rules not planned for."
+                                                        },
+                                                        "rest_warnings": {
+                                                            "type": "array",
+                                                            "description": "code, km_from_start, message — e.g. no_parking_in_window when a stop had to be placed at the legal limit."
+                                                        },
+                                                        "fuel_stations": {
+                                                            "type": "array",
+                                                            "description": "name, brand, lat, lon, country, km_from_start, distance_from_route_km, detour_km, prices[] (fuel_type, price, currency, stale), price_updated_at. A fuel price last confirmed more than 90 days ago is not returned (the same rule as the fuel products; see Price age on the fuel-stations page)."
+                                                        },
+                                                        "parkings": {
+                                                            "type": "array",
+                                                            "description": "name, type (parking, rest_area, truck_stop, autohof), lat, lon, country, km_from_start, distance_from_route_km, detour_km, capacity, capacity_trucks (official truck spaces where known, e.g. German motorway rest areas), secure, amenities[], opening_hours."
+                                                        },
+                                                        "weigh_stations": {
+                                                            "type": "array",
+                                                            "description": "name, lat, lon, country, km_from_start, distance_from_route_km, detour_km, type and side (null when not known)."
+                                                        },
+                                                        "coverage": {
+                                                            "description": "corridor_km, countries_on_route, fuel_grades, fuel countries with sparse or no price data, truncated lists, measured_at."
+                                                        },
+                                                        "resolved_locations": {
+                                                            "description": "Only with from_city/to_city: query, lat, lon, label of the geocoded point."
+                                                        },
+                                                        "disclaimer": {
+                                                            "description": "The rest plan is a planning aid, not a tachograph record or legal advice."
+                                                        },
+                                                        "attribution": {
+                                                            "description": "List of credits to display: always \"Data by nakordoni.eu\"; plus \"Weigh stations: © OpenStreetMap contributors (ODbL)\" whenever weigh_stations is non-empty."
+                                                        }
+                                                    }
+                                                },
+                                                "api_version": {
+                                                    "description": "v2 is unchanged. v3 (/api/v3/data/truck-route) adds the eCherha border wait and registration_* fields above, and the rest planner treats a border wait as time spent at the border: a long queue counts as the break, daily rest or weekly rest that was due (counts_as on the waits[] row) instead of being added on top."
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/E400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/E401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/E403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/E404"
+                    },
+                    "410": {
+                        "$ref": "#/components/responses/E410"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/E429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/E500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/E503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/E504"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "NKD-DEV-XXXX-XXXX-XXXX",
+                "description": "API key from https://nakordoni.eu/en/developers, sent as `Authorization: Bearer NKD-DEV-…` (preferred)."
+            },
+            "apiKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Same API key in the X-API-Key header."
+            },
+            "apiKeyQuery": {
+                "type": "apiKey",
+                "in": "query",
+                "name": "key",
+                "description": "Same API key as ?key= (fallback; keys in URLs end up in logs)."
+            }
+        },
+        "schemas": {
+            "ApiEnvelope": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": true
+                    },
+                    "api_version": {
+                        "type": "string",
+                        "description": "Version that served the call, e.g. \"1\", \"v2\"."
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "description": "Show this attribution with the data."
+                    },
+                    "data": {
+                        "description": "Product payload — shape per product, see the operation."
+                    },
+                    "snapshot": {
+                        "type": "object"
+                    },
+                    "usage": {
+                        "type": "object",
+                        "properties": {
+                            "requests_today": {
+                                "type": "integer"
+                            },
+                            "limit_today": {
+                                "type": "integer"
+                            },
+                            "remaining": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "const": false
+                    },
+                    "api_version": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "examples": [
+                                    "bad_request",
+                                    "missing_api_key",
+                                    "invalid_api_key",
+                                    "product_unavailable",
+                                    "unknown_product",
+                                    "version_sunset",
+                                    "qps_exceeded",
+                                    "quota_exceeded",
+                                    "internal_error",
+                                    "busy",
+                                    "timeout"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "docs": {
+                                "type": "string",
+                                "format": "uri"
+                            },
+                            "developer_portal": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "additionalProperties": true
+                    }
+                }
+            }
+        },
+        "responses": {
+            "E400": {
+                "description": "Bad request (bad_request, invalid_country, unsupported_version, geocode_failed, scope_required, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E401": {
+                "description": "Missing API key (missing_api_key).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E403": {
+                "description": "Key invalid, blocked or not allowed for this product (invalid_api_key, product_unavailable, not_approved, …).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E404": {
+                "description": "Unknown product (unknown_product).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E410": {
+                "description": "Version retired (version_sunset, version_closed_to_new_accounts).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E429": {
+                "description": "Rate or quota limit (qps_exceeded, quota_exceeded, duplicate_request, ip_temporarily_blocked). See Retry-After.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E500": {
+                "description": "Internal error (internal_error).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E503": {
+                "description": "Temporarily unavailable (busy).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            },
+            "E504": {
+                "description": "Upstream timeout (timeout).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiError"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
