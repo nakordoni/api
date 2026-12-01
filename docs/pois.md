@@ -38,7 +38,8 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 | `data.pois[].name` | Name, with address. |
 | `data.pois[].lat` | Coordinates, with lng and distance_km from the search point. |
 | `data.pois[].country` | ISO-2 country, with country_code and country_name. |
-| `data.pois[].amenities` | What the place offers, where we know it — absent rather than empty when unknown. |
+| `data.pois[].amenities` | v2: array of amenity tokens: only facilities we hold as PRESENT (a facility a feed lists as absent is never included). The key is absent when we hold none. Same vocabulary as truck-parkings, e.g. toilets, shower, washing, restaurant, food, shop, fuel, diesel, adblue, lpg, ev_charging, wifi, atm, security, cctv, fenced, lighting, parking, truck_access, open_24h, accessible. v1 keeps its frozen list unchanged. |
+| `data.pois[].details` | v2 only. Object with only the facts we hold: capacity (int), fee (bool), opening_hours (OSM-style string, "24/7" when always open), surface, lit (bool), phone, brand, services (English labels, e.g. "Truck wash"), parking_booking ("none" \| "possible" \| "required"). Omitted when we hold none. |
 | `data.total_found` | Matches inside the radius; limit is how many were returned. search_location echoes the point searched. |
 
 
@@ -57,4 +58,4 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#pois
-*Auto-generated 2026-10-28 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
