@@ -29,6 +29,8 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 | Field | Description |
 |-------|-------------|
 | `data.office` | Every field of an exchange-offices row, plus rates. |
+| `data.office.lat` | Office latitude, WGS84 decimal degrees; null when unknown. |
+| `data.office.lon` | Office longitude, WGS84 decimal degrees; null when unknown. |
 | `data.office.rates.retail[].currency` | ISO 4217 code; buy and sell are PLN per 1 unit (buy = what the office pays you, sell = what you pay the office). |
 | `data.office.rates.retail[].rate_time` | When this rate was valid, ISO 8601 with the Polish UTC offset (e.g. 2026-10-14T15:47:00+02:00). |
 | `data.office.rates.retail[].is_current` | false = the rate is older than 72 hours; show it only together with rate_time. |
@@ -51,4 +53,4 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#exchange-office
-*Auto-generated 2026-10-28 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
