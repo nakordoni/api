@@ -33,7 +33,9 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 
 | Field | Description |
 |-------|-------------|
-| `data.pois[]` | Shops near the point: id, type, name, address, lat, lng, country, country_code, country_name, distance_km. An empty list means nothing mapped inside the radius, not an error. |
+| `data.pois[]` | Shops near the point: id, type, name, address, lat, lng, country, country_code, country_name, distance_km, amenities, details. An empty list means nothing mapped inside the radius, not an error. |
+| `data.pois[].amenities` | Array of amenity tokens: only facilities we hold as PRESENT (a facility a feed lists as absent is never included). The key is absent when we hold none. Same vocabulary as truck-parkings, e.g. toilets, shower, washing, restaurant, food, shop, fuel, diesel, adblue, lpg, ev_charging, wifi, atm, security, cctv, fenced, lighting, parking, truck_access, open_24h, accessible. |
+| `data.pois[].details` | Object with only the facts we hold: capacity (int), fee (bool), opening_hours (OSM-style string, "24/7" when always open), surface, lit (bool), phone, brand, services (English labels, e.g. "Truck wash"), parking_booking ("none" \| "possible" \| "required"). Omitted when we hold none. |
 | `data.total_found` | Matches inside the radius, with limit and search_location. |
 | `resolved_location` | Envelope level: the coordinates a city query resolved to. |
 
@@ -53,4 +55,4 @@ Inside the `data` object of the envelope. A field is `null`, absent or an empty 
 ---
 
 Full docs: https://nakordoni.eu/en/developers/docs#shops
-*Auto-generated 2026-10-28 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
+*Auto-generated 2026-12-01 — regenerate: `sudo -u www-data php /var/www/html/helpers/push_github_docs.php`*
